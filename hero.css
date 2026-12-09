@@ -1,0 +1,69 @@
+
+/* The hero: a real Omarchy desktop where your agent (left) uses factum (right), in three acts.
+   Everything on screen is a pure function of the time t (render(t)), so the browser plays it and
+   a recording takes it frame by frame, identical. Rules: one thing happens at a time, where the
+   eye already is; the window that isn't the focus dims, like Hyprland's inactive windows; our
+   notes are handwritten and yellow, so nobody takes them for the app. */
+body { overflow-x: hidden; }
+.hero { text-align: center; padding-top: 30px; height: 300px; }
+h1 { font: 600 58px/1.08 Geist; letter-spacing: -.035em; color: var(--fg-strong); }
+h1 .slot { display: inline-block; position: relative; height: 1.05em; vertical-align: bottom; }
+h1 .slot span { position: absolute; left: 0; right: 0; text-align: center; color: var(--accent); white-space: nowrap; }
+h1 .slot i { position: absolute; left: 0; right: 0; bottom: -.04em; height: 3px; background: var(--accent); border-radius: 2px; }
+.sub { margin: 14px auto 0; max-width: 640px; font-size: 18px; }
+.cta { margin-top: 20px; display: flex; gap: 12px; justify-content: center; align-items: center; }
+
+.desk { position: relative; margin: 0 auto; width: 1280px; height: 560px; border-radius: 14px 14px 0 0; overflow: hidden;
+        background: url(img/wall.jpg) center 60% / cover; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+.bar { height: 28px; display: flex; align-items: center; gap: 14px; padding: 0 14px; font: 12px JBM, monospace; color: #c0caf5; background: rgba(14,14,20,.55); }
+.bar .ws { display: flex; gap: 6px; }
+.bar .ws button { all: unset; cursor: pointer; padding: 1px 8px; border-radius: 4px; color: #8a91b4; }
+.bar .ws button:hover { color: #fff; }
+.bar .ws button.on { background: var(--accent); color: var(--on-accent); }
+.bar .mid { margin: 0 auto; }
+.tiles { position: absolute; inset: 28px 0 0 0; padding: 12px 12px 0; display: grid; grid-template-columns: 540px 1fr; gap: 12px; }
+.win { position: relative; border: 2px solid rgba(65,72,104,.9); border-radius: 8px; background: var(--bg); overflow: hidden; }
+
+.term { display: flex; flex-direction: column; padding: 16px 18px 14px; font: 14.5px/1.6 JBM, monospace; color: var(--fg); }
+.cc-head { border: 1px solid var(--muted); border-radius: 8px; padding: 8px 14px; color: var(--fg-dim); font-size: 13px; }
+.cc-head b { color: #d97757; font-weight: 600; } .cc-head span { color: var(--fg-strong); font-weight: 600; }
+.log { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding: 10px 2px; }
+.log > div { margin-top: 2px; }
+.log .u { background: var(--bg-deep); border-radius: 4px; padding: 2px 8px; color: var(--fg-strong); margin: 8px 0 4px; }
+.log .u::before { content: "> "; color: var(--fg-dim); }
+.log .t { color: var(--fg-strong); } .log .t::before { content: "● "; color: var(--green); }
+.log .t i { font-style: normal; color: var(--fg); }
+.log .o { color: var(--fg-dim); padding-left: 2ch; } .log .o::before { content: "⎿  "; }
+.log .s { color: var(--fg-strong); margin-top: 6px; } .log .s::before { content: "● "; color: var(--fg-strong); }
+.log .add { color: var(--green); } .log .del { color: var(--red); }
+.log .mail { margin: 2px 0 2px 4ch; border: 1px solid var(--sel); border-radius: 6px; padding: 6px 10px; font-size: 13px; line-height: 1.45; }
+.log .mail b { color: var(--fg-strong); font-weight: 600; }
+.cc-in { border: 1px solid var(--muted); border-radius: 8px; padding: 8px 12px; color: var(--fg-strong); min-height: 42px; }
+.cc-in::before { content: "> "; color: var(--fg-dim); }
+.cc-hint { font-size: 12px; color: var(--fg-dim); padding: 4px 4px 0; }
+.caret { display: inline-block; width: 8px; height: 17px; background: var(--fg-strong); vertical-align: -3px; }
+
+.app img { position: absolute; left: 50%; top: 50%; max-width: 94%; max-height: 92%; border-radius: 4px; transform: translate(-50%, -50%); }
+.app img.full { left: 0; top: 0; max-width: none; max-height: none; width: 1280px; transform: none; border-radius: 0; }
+.app img.fit { left: 0; top: 0; max-width: none; max-height: none; width: 900px; transform: none; border-radius: 0; }
+
+.ann { position: absolute; z-index: 5; font: 30px/1.1 Hand, cursive; letter-spacing: .01em; color: #ffd166; background: rgba(10,10,14,.84);
+       padding: 6px 16px 7px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.45); white-space: nowrap; pointer-events: none; }
+svg.arrow { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; overflow: visible; }
+svg.arrow path { fill: none; stroke: #ffd166; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 3px rgba(0,0,0,.7)); }
+
+/* ── The page carries Omarchy's pixels; the desk is an Omarchy screen. */
+.stage { position: relative; overflow: hidden; background: var(--bg-deeper); }
+#scaler { position: relative; z-index: 2; padding-bottom: 90px; }
+.desk { transform-origin: top left; }
+.hero, .desk { position: relative; z-index: 2; }
+#pix { display: block; position: absolute; left: 0; top: 0; z-index: 1; }
+#mark { display: block; margin: 0 auto 22px; }
+.hero { padding: 92px 20px 0; height: auto; min-height: 470px; }
+h1 { font-size: 50px; }
+.desk { border-radius: 14px; outline: 10px solid #0c0c12; outline-offset: 0;
+   box-shadow: 0 0 0 11px rgba(255,255,255,.06), 0 40px 90px rgba(0,0,0,.6); height: 600px; }
+.tiles { padding: 26px 26px 26px; gap: 20px; }
+.bar { background: rgba(14,14,20,.35); }
+
+@media (max-width: 700px) { h1 { font-size: 36px !important; } .sub { font-size: 16px; } .hero { min-height: 0; padding-bottom: 40px; } }

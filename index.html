@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="tokyo-night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>factum · the invoicing app your AI runs for you</title>
+<meta name="description" content="Local, free and open invoicing for Omarchy. Tell your agent what you need: it does the invoicing, works with your tools and changes factum to fit you.">
+<meta property="og:title" content="factum · the invoicing app your AI runs for you">
+<meta property="og:description" content="Local, free and open invoicing for Omarchy, made for freelancers and small companies in Europe.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://talentohq.github.io/factum/">
+<meta property="og:image" content="https://talentohq.github.io/factum/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="factum: the invoicing app your AI runs for you. An Omarchy desktop with Claude Code and factum side by side.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e14">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/geist-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="hero.css">
+</head>
+<body>
+
+<nav class="top">
+  <a class="brand" href="#top"><i></i>factum</a>
+  <div class="links"><a href="#ask">Built in</a><a href="#app">The app</a><a href="#yours">Make it yours</a><a href="#invoices">Invoices</a></div>
+  <div class="right">
+    <a class="gh" href="https://github.com/talentohq/factum">GitHub</a>
+    <a class="btn small primary" href="#install">Install</a>
+  </div>
+</nav>
+
+<!-- 1 · Hero: your agent (left) uses factum (right), in three acts. -->
+<div class="stage" id="stage"><canvas id="pix" aria-hidden="true"></canvas>
+<section class="hero" id="top"><canvas id="mark" role="img" aria-label="factum"></canvas>
+  <h1>The invoicing app your AI<br><span class="slot" id="slot"><span id="w0"></span><span id="w1"></span><i></i></span> for you.</h1>
+  <p class="sub">Local, free and open invoicing for Omarchy. Tell your agent what you need: it does the invoicing, works with your tools and changes factum to fit you.</p>
+  <div class="cta"><div class="install"><span><span class="p">$</span> yay -S factum</span><button data-copy="yay -S factum" aria-label="Copy the install command">copy</button></div>
+    <a class="btn" href="https://github.com/talentohq/factum">View on GitHub</a></div>
+</section>
+<div id="scaler">
+<div class="desk" id="desk" role="img" aria-label="An Omarchy desktop: on the left, Claude Code is asked to invoice Fjord for October's hours, send it, and add a dashboard to factum; on the right, factum's window shows each change as it happens.">
+  <div class="bar"><div class="ws"><button id="a0">1 runs</button><button id="a1">2 connects</button><button id="a2">3 reshapes</button></div>
+    <div class="mid">Tuesday 1 Dec · 10:42</div><span>factum</span></div>
+  <div class="tiles">
+    <div class="win term" id="term"><div class="cc-head"><b>✻</b> <span>Claude Code</span> &nbsp;·&nbsp; ~/work</div>
+      <div class="log" id="log"></div><div class="cc-in" id="input"></div><div class="cc-hint">? for shortcuts</div></div>
+    <div class="win app" id="appwin"></div>
+  </div>
+  <div id="over" style="position:absolute;inset:0;pointer-events:none"></div>
+</div>
+</div>
+</div>
+
+<!-- 2 · Built in: one thing at a time, at real size. -->
+<section class="s" id="ask"><div class="wrap">
+  <div class="eyebrow">Built in</div>
+  <h2>Everything a small business invoices.</h2>
+  <p class="lead">It's all there from the start. Use it by hand, or ask your agent.</p>
+  <div class="tour">
+    <ol class="tabs" role="tablist" aria-label="What factum does">
+      <li><button role="tab" data-i="0"><b>Invoices</b><span>Drafts, the PDF as you type, payments and corrections.</span></button></li>
+      <li><button role="tab" data-i="1"><b>Quotes</b><span>Accepted? It becomes an invoice.</span></button></li>
+      <li><button role="tab" data-i="2"><b>Who owes you</b><span>Late payers by age, with the reminder written.</span><em>Ask: "who still owes me?"</em></button></li>
+      <li><button role="tab" data-i="3"><b>Expenses</b><span>Receipts and their VAT, from a PDF or a photo.</span><em>Ask: "add this receipt"</em></button></li>
+      <li><button role="tab" data-i="4"><b>Hours</b><span>Track or import them, and bill each one once.</span></button></li>
+      <li><button role="tab" data-i="5"><b>The quarter</b><span>Your VAT, worked out, and a ZIP for your adviser.</span><em>Ask: "get the quarter ready"</em></button></li>
+      <li><button role="tab" data-i="6"><b>Your agent</b><span>Everything it did, in the history.</span></button></li>
+    </ol>
+    <div class="view" role="tabpanel" aria-live="polite"><div class="frame" id="tourframe"></div></div>
+  </div>
+</div></section>
+
+<!-- 3 · Also a real app -->
+<section class="s" id="app" data-theme="tokyo-night"><div class="wrap">
+  <div class="head">
+    <div><div class="eyebrow">Also a real app</div>
+      <h2>A real app, in your theme.</h2>
+      <p class="lead">Keyboard first. It follows your Omarchy theme live: try one.</p></div>
+    <div class="themes" role="group" aria-label="Omarchy theme">
+      <button data-t="tokyo-night" aria-pressed="true"><i style="background:#7aa2f7"></i>Tokyo Night</button>
+      <button data-t="catppuccin-latte" aria-pressed="false"><i style="background:#eff1f5"></i>Catppuccin Latte</button>
+      <button data-t="gruvbox" aria-pressed="false"><i style="background:#d8a657"></i>Gruvbox</button>
+      <button data-t="rose-pine" aria-pressed="false"><i style="background:#faf4ed"></i>Rosé Pine</button>
+      <button data-t="everforest" aria-pressed="false"><i style="background:#a7c080"></i>Everforest</button>
+    </div>
+  </div>
+  <div class="window"><img id="appshot" src="img/app-tokyo-night.webp" alt="factum's window in the Tokyo Night theme" loading="lazy"></div>
+  <p class="facts-line">Your data in one file on your computer <i></i> A CLI for everything, with <code>--json</code> <i></i> Free and open source, MIT</p>
+</div></section>
+
+<!-- 4 · Change factum itself -->
+<section class="s" id="yours"><div class="wrap">
+  <div class="eyebrow">Make it yours</div>
+  <h2>Change factum itself.</h2>
+  <p class="lead">It's open code and plain text files, written for agents to read. Ask yours.</p>
+  <div class="hero-change">
+    <div class="shot"><img src="img/dashboard.webp" alt="A Dashboard screen added to factum by an agent: invoiced this quarter, owed to you, VAT to set aside, by month and by client." loading="lazy">
+      <span class="hand" style="left:52%;top:-22px">a new screen, written by your agent</span></div>
+  </div>
+  <ul class="more">
+    <li><b>"Copy every invoice to my Nextcloud"</b><span>a script that runs each time you issue</span></li>
+    <li><b>"Issue and send without asking me"</b><span>one line in a settings file</span></li>
+    <li><b>"Say Fees instead of Description"</b><span>every word on the PDF is yours</span></li>
+    <li><b>"Number them F-2026/0001"</b><span>series, taxes, mentions, the template</span></li>
+  </ul>
+  <p class="note">Settings, words, the template and scripts work with the package; new screens need factum built from its source.</p>
+</div></section>
+
+<!-- 5 · Invoices your clients will see -->
+<section class="s" id="invoices"><div class="wrap cols">
+  <div>
+    <div class="eyebrow">Invoices your clients will see</div>
+    <h2>Correct invoices, in their language.</h2>
+    <p class="lead">For freelancers and small companies in Europe.</p>
+    <ul>
+      <li><b>EU rules built in</b>: reverse charge, VAT IDs.</li>
+      <li><b>Five languages</b>, and any other your agent adds.</li>
+      <li><b>A QR code</b> to pay by bank transfer.</li>
+      <li><b>No gaps</b> in the numbering.</li>
+    </ul>
+  </div>
+  <div class="papers" aria-label="Three invoices: in French, German and Spanish">
+    <img src="img/pdf-2026-046.webp" alt="An invoice in French" loading="lazy">
+    <img src="img/pdf-2026-040.webp" alt="An invoice in German" loading="lazy">
+    <img src="img/pdf-2026-045.webp" alt="An invoice in Spanish" loading="lazy">
+  </div>
+</div></section>
+
+<!-- 6 · You decide -->
+<section class="s" id="control"><div class="wrap cols">
+  <div>
+    <div class="eyebrow">You decide</div>
+    <h2>Hand over as much as you like.</h2>
+    <p class="lead">One file says what your agent does on its own and what waits for your OK. Every step stays in the history, and factum does the sums, not your agent.</p>
+  </div>
+  <pre class="file"><span class="name">~/.config/factum/agent.toml</span>[confirm]
+draft = "tell"   <span class="c"># does it, tells you</span>
+issue = "ask"    <span class="c"># waits for your yes</span></pre>
+</div></section>
+
+<!-- 7 · Install -->
+<section class="s" id="install"><canvas id="pix2" aria-hidden="true"></canvas><div class="wrap">
+  <div class="eyebrow" style="justify-content:center">Install</div>
+  <h2>Ready in a minute.</h2>
+  <p class="lead">On Omarchy, or any Arch Linux.</p>
+  <div class="cta"><div class="install"><span><span class="p">$</span> yay -S factum</span><button data-copy="yay -S factum" aria-label="Copy the install command">copy</button></div>
+    <a class="btn" href="https://github.com/talentohq/factum">View on GitHub</a></div>
+  <p class="then">Then open factum from the app launcher, and teach your agent: <code>factum skill install</code></p>
+</div></section>
+
+<footer><div class="wrap">
+  <a href="https://github.com/talentohq/factum">Code</a>
+  <a href="https://github.com/talentohq/factum/issues">Report a problem</a>
+  <a href="https://github.com/talentohq/factum/blob/HEAD/LICENSE">MIT licence</a>
+  <span>Made for <a href="https://omarchy.org">Omarchy</a>; not an official Omarchy project.</span>
+  <span class="made">Made by <a href="https://talentohq.com">TalentoHQ</a></span>
+</div></footer>
+
+<script src="hero.js"></script>
+</body>
+</html>
