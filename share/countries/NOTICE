@@ -1,0 +1,5 @@
+The files in this directory marked "Source: gobl" were generated from the data of gobl
+(https://github.com/invopop/gobl, data/regimes/*.json), by Invopop S.L., published under the
+Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+They were adapted: another format (TOML), only the VAT rates of the main territory and the
+withholding taxes that have a rate, and our own comments. See bin/countries-from-gobl.

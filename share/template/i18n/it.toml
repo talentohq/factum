@@ -1,0 +1,85 @@
+# Testi del documento · Italiano
+# Termini fiscali secondo la direttiva 2006/112/CE (versione IT) e il DPR 633/72.
+# Nota: in Italia la fattura B2B passa per lo SdI (FatturaPA); questo PDF è una copia di cortesia.
+[meta]
+language = "Italiano"
+colon = ":"
+
+[doc]
+invoice = "Fattura"
+credit_note = "Nota di credito"
+quote = "Preventivo"
+draft = "Bozza"
+draft_note = "numero assegnato all'emissione"
+quote_note = "Questo documento è un preventivo, non una fattura."
+accept = "Per accettazione (nome, data, firma)"
+
+[parties]
+seller = "Fornitore"
+buyer = "Cliente"
+buyer_quote = "Preventivo per"
+vat_id = "Partita IVA"
+tax_id = "Codice fiscale"
+
+[fields]
+number = "Numero"
+issue_date = "Data fattura"
+supply_date = "Data dell'operazione"
+period = "Periodo di riferimento"
+due_date = "Scadenza"
+valid_until = "Valido fino al"
+buyer_reference = "Vs. riferimento"
+order = "Ordine"
+amount_due = "Netto a pagare"
+
+[lines]
+pos = "N."
+description = "Descrizione"
+quantity = "Q.tà"
+unit_price = "Prezzo unit."
+vat = "IVA"
+amount = "Importo"
+
+[totals]
+net = "Imponibile"
+vat = "IVA"
+of_base = "su {base}"
+withholding = "Ritenuta d'acconto"
+total = "Totale documento"
+paid = "Pagato"
+due = "Netto a pagare"
+credit = "Importo stornato"
+in_tax_currency = "Importi in {cur}"
+exchange_rate = "Tasso di cambio 1 {base} = {rate} {quote} ({source}, {date})"
+
+[category]
+Z = "Aliquota 0%"
+E = "Esente"
+AE = "Inversione contabile"
+K = "Cessione intracomunitaria non imponibile"
+G = "Esportazione non imponibile"
+O = "Fuori campo IVA"
+
+[credit]
+corrects = "Rettifica la fattura {number} del {date}"
+reason = "Motivo"
+
+[payment]
+title = "Pagamento"
+bank_transfer = "Bonifico bancario"
+holder = "Intestatario"
+iban = "IBAN"
+bic = "BIC"
+bank = "Banca"
+reference = "Causale"
+qr = "Inquadrare con l'app della propria banca per pagare (SEPA)"
+
+[footer]
+page = "Pagina {x} di {y}"
+
+[units]
+HUR = "h"
+DAY = "gg"
+MON = "mese"
+C62 = "pz."
+WRD = "parole"

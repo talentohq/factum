@@ -1,0 +1,107 @@
+# factum · expense categories
+#
+# A short list for the quarter summary and for your adviser. To change it (for example, to
+# your adviser's accounts), copy this whole file to ~/.config/factum/expense-categories.toml
+# (`factum config sample expense-categories.toml`) and edit it. Yours REPLACES this list.
+# The key is what each expense stores; the texts, how it reads in each language.
+# An expense with a category that is not here is saved anyway, with a warning.
+
+[software]
+en = "Software & subscriptions"
+es = "Software y suscripciones"
+de = "Software & Abos"
+fr = "Logiciels et abonnements"
+it = "Software e abbonamenti"
+pt = "Software e subscrições"
+nl = "Software & abonnementen"
+pl = "Oprogramowanie i subskrypcje"
+
+[hosting]
+en = "Hosting & cloud"
+es = "Hosting y nube"
+de = "Hosting & Cloud"
+fr = "Hébergement et cloud"
+it = "Hosting e cloud"
+pt = "Alojamento e nuvem"
+nl = "Hosting & cloud"
+pl = "Hosting i chmura"
+
+[hardware]
+en = "Hardware"
+es = "Equipos"
+de = "Hardware"
+fr = "Matériel"
+it = "Hardware"
+pt = "Equipamento"
+nl = "Hardware"
+pl = "Sprzęt"
+
+[travel]
+en = "Travel"
+es = "Viajes"
+de = "Reisekosten"
+fr = "Déplacements"
+it = "Viaggi"
+pt = "Viagens"
+nl = "Reiskosten"
+pl = "Podróże"
+
+[training]
+en = "Training"
+es = "Formación"
+de = "Weiterbildung"
+fr = "Formation"
+it = "Formazione"
+pt = "Formação"
+nl = "Opleiding"
+pl = "Szkolenia"
+
+[office]
+en = "Office & coworking"
+es = "Oficina y coworking"
+de = "Büro & Coworking"
+fr = "Bureau et coworking"
+it = "Ufficio e coworking"
+pt = "Escritório e coworking"
+nl = "Kantoor & coworking"
+pl = "Biuro i coworking"
+
+[phone]
+en = "Phone & internet"
+es = "Teléfono e internet"
+de = "Telefon & Internet"
+fr = "Téléphone et internet"
+it = "Telefono e internet"
+pt = "Telefone e internet"
+nl = "Telefoon & internet"
+pl = "Telefon i internet"
+
+[professional]
+en = "Professional services"
+es = "Servicios profesionales"
+de = "Beratung & Dienstleistungen"
+fr = "Honoraires"
+it = "Servizi professionali"
+pt = "Serviços profissionais"
+nl = "Zakelijke diensten"
+pl = "Usługi specjalistyczne"
+
+[bank]
+en = "Bank fees"
+es = "Comisiones bancarias"
+de = "Bankgebühren"
+fr = "Frais bancaires"
+it = "Commissioni bancarie"
+pt = "Comissões bancárias"
+nl = "Bankkosten"
+pl = "Opłaty bankowe"
+
+[other]
+en = "Other"
+es = "Otros"
+de = "Sonstiges"
+fr = "Autres"
+it = "Altro"
+pt = "Outros"
+nl = "Overig"
+pl = "Inne"

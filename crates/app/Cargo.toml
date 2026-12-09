@@ -1,0 +1,27 @@
+[package]
+name = "factum-app"
+publish = false
+description = "factum's window: Qt Quick + QML on top of factum-core, via cxx-qt."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Installed as /usr/lib/factum/factum-app; it is launched by `factum` (or the .desktop file).
+[[bin]]
+name = "factum-app"
+path = "src/main.rs"
+
+[dependencies]
+factum-core = { workspace = true }
+factum-cli = { path = "../cli" }
+toml = "1"
+serde_json = { workspace = true }
+rusqlite = { version = "0.37", features = ["bundled"] }
+cxx = "1"
+cxx-qt = "0.10"
+cxx-qt-lib = { version = "0.10", features = ["qt_gui", "qt_qml", "qt_quickcontrols"] }
+
+[build-dependencies]
+cxx-qt-build = { version = "0.10", features = ["link_qt_object_files"] }

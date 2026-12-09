@@ -1,0 +1,85 @@
+# Textos do documento · Português (Portugal)
+# Termos fiscais segundo a Diretiva 2006/112/CE (versão PT) e o CIVA.
+# Nota: em PT a fatura tem de sair de software certificado (ATCUD + QR AT); este PDF não substitui isso.
+[meta]
+language = "Português"
+colon = ":"
+
+[doc]
+invoice = "Fatura"
+credit_note = "Nota de crédito"
+quote = "Orçamento"
+draft = "Rascunho"
+draft_note = "número atribuído na emissão"
+quote_note = "Este documento é um orçamento, não uma fatura."
+accept = "Aceite por (nome, data, assinatura)"
+
+[parties]
+seller = "Fornecedor"
+buyer = "Cliente"
+buyer_quote = "Para"
+vat_id = "N.º IVA"
+tax_id = "NIF"
+
+[fields]
+number = "Número"
+issue_date = "Data de emissão"
+supply_date = "Data da operação"
+period = "Período da prestação"
+due_date = "Vencimento"
+valid_until = "Válido até"
+buyer_reference = "A sua referência"
+order = "Encomenda"
+amount_due = "Total a pagar"
+
+[lines]
+pos = "N.º"
+description = "Descrição"
+quantity = "Qtd."
+unit_price = "Preço unit."
+vat = "IVA"
+amount = "Valor"
+
+[totals]
+net = "Valor tributável"
+vat = "IVA"
+of_base = "sobre {base}"
+withholding = "Retenção na fonte"
+total = "Total"
+paid = "Pago"
+due = "Total a pagar"
+credit = "Valor creditado"
+in_tax_currency = "Valores em {cur}"
+exchange_rate = "Taxa de câmbio 1 {base} = {rate} {quote} ({source}, {date})"
+
+[category]
+Z = "Taxa zero"
+E = "Isento"
+AE = "Autoliquidação"
+K = "Transmissão intracomunitária isenta"
+G = "Exportação isenta"
+O = "Não sujeito"
+
+[credit]
+corrects = "Retifica a fatura {number} de {date}"
+reason = "Motivo"
+
+[payment]
+title = "Pagamento"
+bank_transfer = "Transferência bancária"
+holder = "Titular"
+iban = "IBAN"
+bic = "BIC"
+bank = "Banco"
+reference = "Referência"
+qr = "Leia com a app do seu banco para pagar (SEPA)"
+
+[footer]
+page = "Página {x} de {y}"
+
+[units]
+HUR = "h"
+DAY = "dia(s)"
+MON = "mês(es)"
+C62 = "un."
+WRD = "palavra(s)"

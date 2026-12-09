@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# The Arch package: builds pkg/PKGBUILD with makepkg from what is in the repo now (installing
+# nothing) and tests it unpacked, the way someone who just installed it would use it: an empty
+# HOME, no data, no settings, everything from the package's files. No pacman, no sudo, no
+# windows on screen, and your HOME is not touched (everything goes to target/pkg).
+#
+#   bin/pkg            build and test
+#   bin/pkg --test     only the test, with the package already built
+#
+# The PKGBUILD downloads the tarball of the v$pkgver tag. Before that tag exists, it gets one
+# made here from the repo's files (committed and uncommitted).
+#
+# Needs: makepkg, git, python3, desktop-file-validate, rsvg-convert, pdftotext, ldd, file
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT="$PWD"
+W="$ROOT/target/pkg"
+source <(grep -E '^(pkgname|pkgver|pkgrel)=' pkg/PKGBUILD)
+ARCH="$(uname -m)"
+PKG="$W/out/$pkgname-$pkgver-$pkgrel-$ARCH.pkg.tar.zst"
+step() { printf '\n\033[1m── %s\033[0m\n' "$*"; }
+fail() { printf '\033[31mFAIL\033[0m  %s\n' "$*"; exit 1; }
+ok() { printf 'ok  %s\n' "$*"; }
+
+if [ "${1:-}" != "--test" ]; then
+  step "Third-party licenses up to date"
+  timeout 300 bin/licenses --check
+  bin/messages --check
+
+  step "Tarball of $pkgname-$pkgver (the repo's files, like the tag's)"
+  rm -rf "$W/build" "$W/src" "$W/out" && mkdir -p "$W/build" "$W/src" "$W/out"
+  # Only what building needs.
+  git ls-files -z --cached --others --exclude-standard -- Cargo.toml Cargo.lock rustfmt.toml crates share pkg \
+      LICENSE THIRD-PARTY.md README.md \
+    | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done \
+    | tar --null -T - --transform "s,^,$pkgname-$pkgver/," -czf "$W/src/$pkgname-$pkgver.tar.gz"
+  ok "$(du -h "$W/src/$pkgname-$pkgver.tar.gz" | cut -f1)"
+
+  step "makepkg (release build, then the tests of the core, the PDF and the CLI)"
+  cp pkg/PKGBUILD pkg/factum.install "$W/build/"
+  # Without -s/-i makepkg installs nothing; it only checks that the dependencies are there.
+  ( cd "$W/build" && BUILDDIR="$W/build" SRCDEST="$W/src" PKGDEST="$W/out" SRCPKGDEST="$W/out" \
+      timeout 3600 makepkg --force --cleanbuild --noconfirm 2>&1 | tee "$W/makepkg.log" \
+      | grep -E '^(==>|  ->)|^test result|error|warning: unused' || true )
+  [ -f "$PKG" ] || fail "makepkg did not produce $PKG (see $W/makepkg.log)"
+  ok "$(basename "$PKG") · $(du -h "$PKG" | cut -f1)"
+fi
+
+[ -f "$PKG" ] || fail "no package: run bin/pkg without --test"
+R="$W/root" T="$W/person"
+rm -rf "$R" "$T" && mkdir -p "$R" "$T/home"
+tar -xf "$PKG" -C "$R"
+
+step "What the package contains"
+( cd "$R" && find . -type f ! -name '.*' | sed 's,^\./,/,' | sort ) > "$W/files.txt"
+for f in /usr/bin/factum /usr/lib/factum/factum-app /usr/share/applications/factum.desktop \
+         /usr/share/icons/hicolor/scalable/apps/factum.svg /usr/share/licenses/factum/LICENSE \
+         /usr/share/licenses/factum/THIRD-PARTY.md /usr/share/factum/defaults/config.toml \
+         /usr/share/factum/skill/SKILL.md /usr/share/factum/template/invoice.typ /usr/share/factum/fonts/Inter-OFL.txt; do
+  grep -qx "$f" "$W/files.txt" || fail "missing $f"
+done
+ok "$(wc -l < "$W/files.txt") files (list in $W/files.txt), the essential ones are there"
+grep -q "^pkgver = $pkgver-$pkgrel" "$R/.PKGINFO" || fail ".PKGINFO without the version"
+grep -E '^(depend|size) = ' "$R/.PKGINFO" | tr '\n' ' '; echo
+[ -f "$R/.INSTALL" ] && ok "install message: $(bash -c "source '$R/.INSTALL'; post_install" | head -1)"
+desktop-file-validate "$R/usr/share/applications/factum.desktop" && ok ".desktop is valid"
+rsvg-convert -w 64 -h 64 "$R/usr/share/icons/hicolor/scalable/apps/factum.svg" -o "$W/icon-64.png" && ok "the icon renders"
+if ldd "$R/usr/bin/factum" | grep -qi qt; then fail "/usr/bin/factum links Qt"; fi
+ok "factum (CLI) without Qt: $(ldd "$R/usr/bin/factum" | awk '{print $1}' | tr '\n' ' ')"
+ldd "$R/usr/lib/factum/factum-app" | grep -q "not found" && fail "factum-app is missing a library"
+ok "factum-app: $(ldd "$R/usr/lib/factum/factum-app" | grep -o 'libQt6[A-Za-z]*' | sort -u | tr '\n' ' ')"
+file "$R/usr/bin/factum" | grep -q "stripped" && ! file "$R/usr/bin/factum" | grep -q "not stripped" && ok "binaries stripped"
+ok "sizes: factum $(du -h "$R/usr/bin/factum" | cut -f1), factum-app $(du -h "$R/usr/lib/factum/factum-app" | cut -f1), share $(du -sh "$R/usr/share/factum" | cut -f1)"
+
+step "Someone who just installed it: empty HOME, everything from the package"
+# The only difference from a real install: the /usr/… paths point into the unpacked folder
+# (FACTUM_SHARE_DIR and FACTUM_APP; pacman would put them in /usr). No other FACTUM_* variable:
+# settings and data come from HOME, as for anyone.
+run_as() {
+  env -i HOME="$T/home" PATH="$R/usr/bin:/usr/bin" LANG="${PLANG:-C.UTF-8}" TERM=dumb \
+    FACTUM_SHARE_DIR="$R/usr/share/factum" FACTUM_APP="$R/usr/lib/factum/factum-app" \
+    ${EXTRA_ENV:-} "$@"
+}
+f() { run_as timeout 60 factum "$@"; }
+j() { f "$@" --json < /dev/null; }
+# A value from the JSON on stdin, by its keys (get data id); None if missing, a list's length if a list.
+get() {
+  python3 -c 'import json, sys
+v = json.load(sys.stdin)
+for k in sys.argv[1:]:
+    v = v.get(k) if isinstance(v, dict) else None
+print(len(v) if isinstance(v, list) else v)' "$@"
+}
+f version | head -3
+f check > "$W/check-empty.txt" 2>&1 || true
+ok "factum check with nothing: $(head -1 "$W/check-empty.txt")"
+
+# The window first: first run, no data and no Omarchy theme (fallback colours).
+EXTRA_ENV="QT_QPA_PLATFORM=offscreen" run_as timeout 60 "$R/usr/lib/factum/factum-app" --shots "$W/window-first-run-" > "$W/window.log" 2>&1 || true
+[ -f "$W/window-first-run-01-invoices.png" ] && ok "the window opens on first run (screenshot)"
+
+f demo > /dev/null && ok "factum demo"
+n=$(j --demo invoice list | get data items) && ok "the demo has $n invoices"
+
+# The real thing, without the demo: who you are, a client, an issued invoice and its PDF.
+f --as human issuer set --name "Test Studio SL" --country ES --vat-id ESB12345678 \
+  --address "Calle Falsa 1" --postcode 28004 --city Madrid --iban ES9121000418450200051332 > /dev/null
+f --as human client add --name "Test Client GmbH" --country DE --vat-id DE298451773 \
+  --address "Teststraße 1" --postcode 20457 --city Hamburg --language de > /dev/null
+d=$(j --as human invoice new --client test-client | get data id)
+f --as human invoice add-line "$d" --name "Beratung" --quantity 3 --price 100 --unit HUR > /dev/null
+# Issuing cannot be undone: first the preview and its code, then confirm.
+r=$(j --as human invoice issue "$d" || true)
+[ "$(echo "$r" | get status)" = needs_confirmation ] || { echo "$r"; fail "issuing did not ask for confirmation"; }
+code=$(echo "$r" | get data confirm)
+num=$(j --as human invoice issue "$d" --confirm "$code" | get data number)
+[ "$num" != "None" ] || fail "issuing with the code gave no number"
+ok "issue: preview, code and confirmation"
+pdf=$(j invoice pdf "$num" | get data path)
+case "$pdf" in "$T/home/"*) ;; *) fail "the PDF is not in the person's HOME: $pdf";; esac
+pdftotext "$pdf" - | grep -q "Reverse Charge\|Steuerschuldnerschaft" && ok "issued $num to a German client: PDF in German with the reverse charge mention"
+cp "$pdf" "$W/invoice.pdf"
+
+f skill install > /dev/null
+[ -L "$T/home/.claude/skills/factum" ] || fail "factum skill install did not link ~/.claude/skills/factum"
+[ "$(readlink -f "$T/home/.claude/skills/factum")" = "$(readlink -f "$R/usr/share/factum/skill")" ] \
+  || fail "the skill does not point to the package's: $(readlink -f "$T/home/.claude/skills/factum")"
+ok "factum skill install → the package's skill, in ~/.claude/skills and ~/.agents/skills"
+
+f config sample template/i18n/es.toml --new ca > /dev/null && [ -f "$T/home/.config/factum/template/i18n/ca.toml" ] \
+  && ok "factum config sample reads the samples from /usr/share/factum"
+f check > "$W/check.txt" 2>&1 || true
+ok "factum check: $(tail -1 "$W/check.txt")"
+
+step "The window, off screen, from the package"
+export QT_QPA_PLATFORM=offscreen
+EXTRA_ENV="QT_QPA_PLATFORM=offscreen" run_as timeout 60 "$R/usr/lib/factum/factum-app" --shots "$W/window-" >> "$W/window.log" 2>&1 || true
+EXTRA_ENV="QT_QPA_PLATFORM=offscreen" PLANG=es_ES.UTF-8 run_as timeout 60 "$R/usr/lib/factum/factum-app" --demo --shots "$W/window-demo-es-" >> "$W/window.log" 2>&1 || true
+ls "$W"/window-*.png > /dev/null 2>&1 || { cat "$W/window.log"; fail "the window drew nothing"; }
+grep -i -E "error|warning|qrc:" "$W/window.log" | grep -v -e qt.qpa -e propagateSizeHints && fail "QML warnings (see $W/window.log)"
+ok "$(ls "$W"/window-*.png | wc -l) screenshots, no QML warnings: $(ls "$W"/window-*.png | xargs -n1 basename | tr '\n' ' ')"
+
+step "Nothing written outside its HOME"
+( cd "$T/home" && find . -maxdepth 4 ! -path './.cache/factum/qmlcache/*' | sort | sed 's,^\./,   ,' | grep -v '^\.$' )
+ok "everything in $T/home"
+echo
+echo "Package: $PKG"

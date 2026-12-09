@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# The window in every language, offscreen: the same screens as bin/shots, with a probe on each
+# one that looks for texts that don't fit (cut with "…" or wider than their slot). A text that
+# doesn't fit in a language but does in English is a translation bug (too long).
+# Opens no windows and touches neither the Omarchy theme nor your data (databases in
+# target/shots-langs-data).
+#
+#   bin/shots-langs                     all 8 languages
+#   LANGS="de pl" bin/shots-langs       only those (English always runs: it is the reference)
+#   THEME=tokyo-night bin/shots-langs   another theme (default white)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+OUT="${OUT:-target/shots-langs}"
+THEMES_DIR="${THEMES_DIR:-$HOME/.local/share/omarchy/themes}"
+THEME="${THEME:-white}"
+read -r -a LANGS <<< "${LANGS:-es de fr it pt nl pl}"
+LANGS=(en "${LANGS[@]/en}")
+timeout 900 cargo build -q -p factum-cli -p factum-app
+BIN="$PWD/target/debug"
+DATA="$PWD/target/shots-langs-data"
+rm -rf "$DATA" "$OUT" && mkdir -p "$OUT" "$DATA"
+export FACTUM_TODAY=2026-11-12 QT_QPA_PLATFORM=offscreen LANG=C.UTF-8 LC_ALL=
+# The theme's colors.toml from Omarchy, or the copy in crates/core/tests/themes without Omarchy.
+colors() {
+  if [ -f "$THEMES_DIR/$1/colors.toml" ]; then echo "$THEMES_DIR/$1/colors.toml"
+  elif [ -f "crates/core/tests/themes/$1.toml" ]; then echo "$PWD/crates/core/tests/themes/$1.toml"
+  else echo "$THEMES_DIR/$1/colors.toml"; fi
+}
+quiet() { grep -v -e "^$" -e "qt.qpa" -e "propagateSizeHints" -e "^PROBE" || true; }
+
+# The screens of bin/shots, with a probe before each screenshot.
+cat > "$DATA/screens.json" <<'EOF'
+[{"probe": "01-invoices", "wait": 400}, {"shot": "01-invoices.png"},
+ {"keys": "Return", "wait": 900}, {"probe": "02-editor"}, {"shot": "02-editor.png"},
+ {"keys": "Ctrl+Return", "wait": 500}, {"probe": "03-issue"}, {"shot": "03-issue.png"},
+ {"keys": "Escape"}, {"keys": "Escape"}, {"keys": "Down", "wait": 300}, {"keys": "Return", "wait": 1000},
+ {"probe": "04-issued"}, {"shot": "04-issued.png"},
+ {"keys": "P", "wait": 500}, {"probe": "05-payment"}, {"shot": "05-payment.png"},
+ {"keys": "Escape"}, {"keys": "?", "wait": 400}, {"probe": "06-shortcuts"}, {"shot": "06-shortcuts.png"}, {"keys": "Escape"},
+ {"keys": "4", "wait": 900}, {"probe": "09-who-owes-me"}, {"shot": "09-who-owes-me.png"},
+ {"keys": "7", "wait": 900}, {"probe": "10-quarter"}, {"shot": "10-quarter.png"},
+ {"keys": "5", "wait": 900}, {"probe": "11-expenses"}, {"shot": "11-expenses.png"},
+ {"keys": "3", "wait": 900}, {"probe": "12-clients"}, {"shot": "12-clients.png"},
+ {"keys": "2", "wait": 1000}, {"probe": "13-quotes"}, {"shot": "13-quotes.png"},
+ {"keys": "6", "wait": 900}, {"probe": "14-hours"}, {"shot": "14-hours.png"},
+ {"keys": "8", "wait": 900}, {"probe": "15-activity"}, {"shot": "15-activity.png"},
+ {"keys": "Ctrl+,", "wait": 1200}, {"probe": "16-settings"}, {"shot": "16-settings.png"},
+ {"keys": "Ctrl+K", "wait": 400}, {"probe": "17-palette"}, {"shot": "17-palette.png"},
+ {"type": "About"}, {"keys": "Return", "wait": 700}, {"probe": "18-about"}, {"shot": "18-about.png"}]
+EOF
+cat > "$DATA/first-run.json" <<'EOF'
+[{"probe": "07-first-run", "wait": 500}, {"shot": "07-first-run.png"}]
+EOF
+
+for l in "${LANGS[@]}"; do
+  D="$DATA/$l"
+  mkdir -p "$D/config" && printf '[general]\nlanguage = "%s"\n' "$l" > "$D/config/config.toml"
+  export FACTUM_DATA_DIR="$D" FACTUM_CONFIG_DIR="$D/config" FACTUM_THEME_COLORS="$(colors "$THEME")"
+  "$BIN/factum" demo > /dev/null
+  timeout 90 "$BIN/factum-app" --demo --shots "$OUT/$l-" --scenario "script:$DATA/screens.json" > "$D/probes.log" 2>&1 || true
+  FACTUM_DATA_DIR="$D/empty" timeout 60 "$BIN/factum-app" --shots "$OUT/$l-" --scenario "script:$DATA/first-run.json" >> "$D/probes.log" 2>&1 || true
+  quiet < "$D/probes.log"
+  if command -v montage > /dev/null; then
+    montage "$OUT/$l"-[01][0-9]-*.png -tile 4x -geometry 640x400+6+6 -background '#202020' "$OUT/contact-sheet-$l.png" 2> /dev/null || true
+  fi
+  echo "ok  $l ($(ls "$OUT/$l"-*.png | wc -l) screens)"
+done
+
+python3 - "$DATA" "${LANGS[@]}" <<'PY'
+import json, sys, collections
+data, langs = sys.argv[1], sys.argv[2:]
+def load(l):
+    out = collections.defaultdict(dict)
+    for line in open(f"{data}/{l}/probes.log", errors="replace"):
+        if line.startswith("PROBE "):
+            _, label, body = line.rstrip("\n").split(" ", 2)
+            for o in (json.loads(body).get("overflow") or []):
+                out[label][o["path"]] = (o["text"], o.get("cut"))
+    return out
+en = load("en")
+bad = 0
+for l in langs[1:]:
+    mine = load(l)
+    extra = [(s, t, cut) for s, d in sorted(mine.items()) for p, (t, cut) in d.items() if p not in en.get(s, {})]
+    over = [(s, t) for s, t, cut in extra if not cut]
+    short = [(s, t) for s, t, cut in extra if cut]
+    print(f"{l}: {'ok, nothing overlaps' if not over else f'{len(over)} texts overflow their slot (and not in English)'}"
+          + (f" · {len(short)} shortened with «…»" if short else ""))
+    for s, t in over:
+        print(f"    overflow {s}: {t}")
+    for s, t in short:
+        print(f"    …        {s}: {t}")
+    bad += len(over)
+sys.exit(1 if bad else 0)
+PY

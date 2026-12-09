@@ -1,0 +1,31 @@
+# factum · how your AI agent (Claude Code, Codex…) works with factum
+#
+# This file belongs to the package (/usr/share/factum/defaults/agent.toml): do not edit it
+# here. Copy to ~/.config/factum/agent.toml only what you change. factum reads it (for "ask")
+# and so does your agent's skill (for everything else). `factum help agents` explains it all.
+#
+#   "ask"  = factum does not do it at the first go: it returns a preview with a code, the
+#            agent shows it to you and only does it if you say "yes" (it repeats the command
+#            with --confirm). If it is you in the terminal, factum asks [y/N].
+#   "tell" = it does it and the agent tells you afterwards what it did.
+#
+# This is NOT security: your agent runs factum as you. It is a way of working, and everything
+# stays in the history (`factum log --actor agent`). To stop Claude Code from issuing without
+# your click, see the "ask" rule in `factum help agents`. The window always asks before
+# issuing, correcting, deleting and batches, whatever this file says.
+
+[confirm]
+draft  = "tell"   # create and change drafts, duplicate, prepare a credit note
+record = "tell"   # clients, catalogue, payments, mark as sent, log reminders
+issue  = "ask"    # issue and reopen: they touch the numbering and have legal effect
+delete = "ask"    # delete a draft, a payment or an expense
+batch  = "ask"    # batches: several expenses at once (expense import), importing invoices
+config = "tell"   # your issuer details and the files in ~/.config/factum
+send   = "ask"    # emails and sending done by YOUR agent with its own tools
+
+# Exceptions for one command (they win over the class). For example:
+#
+# [confirm.commands]
+# "invoice issue" = "tell"     # "don't ask me before issuing"
+# "payment add"   = "ask"
+[confirm.commands]

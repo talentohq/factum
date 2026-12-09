@@ -1,0 +1,85 @@
+# Dokumenttexte · Deutsch
+# Steuerbegriffe nach MwStSystRL (DE-Fassung) und UStG. "Gutschrift" bewusst NICHT für
+# Korrekturen: im UStG ist das die Abrechnung durch den Leistungsempfänger (§ 14 Abs. 2 UStG).
+[meta]
+language = "Deutsch"
+colon = ":"
+
+[doc]
+invoice = "Rechnung"
+credit_note = "Rechnungskorrektur"
+quote = "Angebot"
+draft = "Entwurf"
+draft_note = "Nummer wird bei Ausstellung vergeben"
+quote_note = "Dies ist ein Angebot, keine Rechnung."
+accept = "Angenommen (Name, Datum, Unterschrift)"
+
+[parties]
+seller = "Von"
+buyer = "Rechnung an"
+buyer_quote = "Für"
+vat_id = "USt-IdNr."
+tax_id = "Steuernr."
+
+[fields]
+number = "Nummer"
+issue_date = "Datum"
+supply_date = "Leistungsdatum"
+period = "Leistungszeitraum"
+due_date = "Fällig am"
+valid_until = "Gültig bis"
+buyer_reference = "Ihre Referenz"
+order = "Bestellung"
+amount_due = "Zahlbetrag"
+
+[lines]
+pos = "Pos."
+description = "Leistung"
+quantity = "Menge"
+unit_price = "Einzelpreis"
+vat = "USt."
+amount = "Betrag"
+
+[totals]
+net = "Nettobetrag"
+vat = "USt."
+of_base = "auf {base}"
+withholding = "Einbehalt"
+total = "Gesamtbetrag"
+paid = "Bezahlt"
+due = "Zahlbetrag"
+credit = "Korrekturbetrag"
+in_tax_currency = "Beträge in {cur}"
+exchange_rate = "Umrechnungskurs 1 {base} = {rate} {quote} ({source}, {date})"
+
+[category]
+Z = "Nullsatz"
+E = "Steuerfrei"
+AE = "Steuerschuldnerschaft des Leistungsempfängers"
+K = "Steuerfreie innergemeinschaftliche Lieferung"
+G = "Steuerfreie Ausfuhrlieferung"
+O = "Nicht steuerbar"
+
+[credit]
+corrects = "Korrektur zur Rechnung {number} vom {date}"
+reason = "Grund"
+
+[payment]
+title = "Zahlung"
+bank_transfer = "Überweisung"
+holder = "Kontoinhaber"
+iban = "IBAN"
+bic = "BIC"
+bank = "Bank"
+reference = "Verwendungszweck"
+qr = "Mit der Banking-App scannen und bezahlen (GiroCode)"
+
+[footer]
+page = "Seite {x} von {y}"
+
+[units]
+HUR = "Std."
+DAY = "Tag(e)"
+MON = "Mon."
+C62 = "Stk."
+WRD = "Wörter"

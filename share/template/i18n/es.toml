@@ -1,0 +1,84 @@
+# Textos del documento · Español (España)
+# Términos fiscales según la Directiva 2006/112/CE (versión ES), la LIVA y el RD 1619/2012.
+[meta]
+language = "Español"
+colon = ":"
+
+[doc]
+invoice = "Factura"
+credit_note = "Factura rectificativa"
+quote = "Presupuesto"
+draft = "Borrador"
+draft_note = "el número se asigna al emitir"
+quote_note = "Este documento es un presupuesto, no una factura."
+accept = "Aceptado por (nombre, fecha y firma)"
+
+[parties]
+seller = "Emisor"
+buyer = "Cliente"
+buyer_quote = "Para"
+vat_id = "NIF-IVA"
+tax_id = "NIF"
+
+[fields]
+number = "Número"
+issue_date = "Fecha de expedición"
+supply_date = "Fecha de la operación"
+period = "Periodo de la operación"
+due_date = "Vencimiento"
+valid_until = "Válido hasta"
+buyer_reference = "Su referencia"
+order = "Pedido"
+amount_due = "Total a pagar"
+
+[lines]
+pos = "#"
+description = "Concepto"
+quantity = "Cant."
+unit_price = "Precio unitario"
+vat = "IVA"
+amount = "Importe"
+
+[totals]
+net = "Base imponible"
+vat = "IVA"
+of_base = "sobre {base}"
+withholding = "Retención"
+total = "Total"
+paid = "Pagado"
+due = "Total a pagar"
+credit = "Importe rectificado"
+in_tax_currency = "Importes en {cur}"
+exchange_rate = "Tipo de cambio 1 {base} = {rate} {quote} ({source}, {date})"
+
+[category]
+Z = "Tipo cero"
+E = "Exenta"
+AE = "Inversión del sujeto pasivo"
+K = "Entrega intracomunitaria exenta"
+G = "Exportación exenta"
+O = "No sujeta"
+
+[credit]
+corrects = "Rectifica la factura {number} del {date}"
+reason = "Motivo"
+
+[payment]
+title = "Pago"
+bank_transfer = "Transferencia bancaria"
+holder = "Titular"
+iban = "IBAN"
+bic = "BIC"
+bank = "Banco"
+reference = "Concepto"
+qr = "Para pagar, escanee el código con la app de su banco (SEPA)"
+
+[footer]
+page = "Página {x} de {y}"
+
+[units]
+HUR = "h"
+DAY = "día(s)"
+MON = "mes"
+C62 = "ud."
+WRD = "palabra(s)"

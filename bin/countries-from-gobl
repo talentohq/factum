@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Generates share/countries/<cc>.toml from gobl (Apache-2.0, invopop/gobl, data/regimes).
+
+Usage: bin/countries-from-gobl            (downloads with `gh` into target/gobl and regenerates)
+       bin/countries-from-gobl --offline  (uses what was already downloaded)
+
+Taken from gobl: VAT rates with the dates they apply from (main territory only; regional rates
+such as the Azores or Madeira are left out) and withholding taxes that have a rate.
+The general legal mentions per language live in share/mentions.toml, written by hand.
+Countries that gobl does not have come from MISSING, with only the standard rate and marked
+verified = false. After regenerating, `cargo test -p factum-core` checks that everything loads.
+"""
+import json, os, subprocess, sys, datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "target", "gobl")
+OUT = os.path.join(ROOT, "share", "countries")
+GOBL = ["at", "be", "ch", "cz", "de", "dk", "el", "es", "fi", "fr", "gb", "hr", "ie", "it",
+        "nl", "no", "pl", "pt", "ro", "se", "sk"]
+EU = {"at", "be", "bg", "cy", "cz", "de", "dk", "ee", "el", "es", "fi", "fr", "hr", "hu", "ie",
+      "it", "lt", "lu", "lv", "mt", "nl", "pl", "pt", "ro", "se", "si", "sk"}
+NAMES = {"at": "Österreich", "be": "België / Belgique", "bg": "България", "ch": "Schweiz / Suisse / Svizzera",
+         "cy": "Κύπρος", "cz": "Česko", "de": "Deutschland", "dk": "Danmark", "ee": "Eesti", "el": "Ελλάδα",
+         "es": "España", "fi": "Suomi", "fr": "France", "gb": "United Kingdom", "hr": "Hrvatska",
+         "hu": "Magyarország", "ie": "Ireland", "is": "Ísland", "it": "Italia", "lt": "Lietuva",
+         "lu": "Luxembourg", "lv": "Latvija", "mt": "Malta", "nl": "Nederland", "no": "Norge", "pl": "Polska",
+         "pt": "Portugal", "ro": "România", "se": "Sverige", "si": "Slovenija", "sk": "Slovensko"}
+# ISO 3166 code (gobl uses "el" for Greece, like the EU; ISO says GR).
+ISO = {"el": "GR"}
+# Not in gobl: only the standard rate, NOT VERIFIED against an official source yet.
+MISSING = {"bg": ("EUR", "20"), "cy": ("EUR", "19"), "ee": ("EUR", "24"), "hu": ("HUF", "27"),
+           "lt": ("EUR", "21"), "lu": ("EUR", "17"), "lv": ("EUR", "21"), "mt": ("EUR", "18"),
+           "si": ("EUR", "22"), "is": ("ISK", "24")}
+# Where factum cannot issue legally (SdI or certified software is required).
+NO_ISSUING = {"it": "In Italy invoices must go through SdI, which factum does not do. You can still invoice Italian clients.",
+              "pt": "In Portugal invoices need certified software and series registered with the AT, which factum does not do. You can still invoice Portuguese clients."}
+# The country's own mentions (they win over the general ones in share/mentions.toml): the wording
+# of that country's law, with its article (VAT Directive, art. 226.11). Worded after
+# the law (DE on gesetze-im-internet.de); corrections from native speakers are welcome.
+COUNTRY_MENTIONS = {
+    "de": {"small-business": {"de": "Steuerfreie Kleinunternehmerleistung gemäß § 19 Abs. 1 UStG.",
+                              "en": "VAT-exempt small business supply under § 19(1) UStG."}},
+    "fr": {"small-business": {"fr": "TVA non applicable, art. 293 B du CGI.",
+                              "en": "VAT not applicable, art. 293 B of the French CGI."},
+           "intra-community-supply": {"fr": "Exonération de TVA, art. 262 ter I du CGI.",
+                                      "en": "VAT exempt intra-Community supply, art. 262 ter I of the French CGI."},
+           "export": {"fr": "Exonération de TVA, art. 262 I du CGI.",
+                      "en": "VAT exempt export, art. 262 I of the French CGI."},
+           # Between businesses (Code de commerce, L441-10 and D441-5): late payment penalties, the
+           # €40 fee and the early-payment discount. Three times the legal rate is the legal minimum
+           # and the usual choice; whoever agreed another changes it in taxes.d.
+           "b2b-terms": {"fr": "En cas de retard de paiement : pénalités au taux de trois fois le taux d'intérêt légal et indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 et D441-5 du Code de commerce). Pas d'escompte pour paiement anticipé.",
+                         "en": "Late payment: penalties at three times the French legal interest rate and a fixed €40 recovery fee (art. L441-10 and D441-5 of the French Commercial Code). No discount for early payment."}},
+    "nl": {"small-business": {"nl": "Vrijgesteld van btw op grond van de kleineondernemersregeling (KOR).",
+                              "en": "Exempt from VAT under the Dutch small business scheme (KOR)."}},
+    "pt": {"small-business": {"pt": "IVA – regime de isenção, art. 53.º do CIVA.",
+                              "en": "VAT exempt under art. 53 of the Portuguese VAT Code (CIVA)."}},
+    "pl": {"small-business": {"pl": "Zwolnienie podmiotowe z VAT, art. 113 ust. 1 ustawy o VAT.",
+                              "en": "VAT exempt under art. 113(1) of the Polish VAT Act."}},
+}
+
+def pct(s):
+    s = s.strip().rstrip("%")
+    if "." in s:
+        s = s.rstrip("0").rstrip(".")
+    return s
+
+def fetch():
+    os.makedirs(SRC, exist_ok=True)
+    for c in GOBL:
+        raw = subprocess.run(["gh", "api", f"repos/invopop/gobl/contents/data/regimes/{c}.json",
+                              "-H", "Accept: application/vnd.github.raw"], check=True, capture_output=True, timeout=60).stdout
+        open(os.path.join(SRC, f"{c}.json"), "wb").write(raw)
+    sha = subprocess.run(["gh", "api", "repos/invopop/gobl/commits/main", "--jq", ".sha"],
+                         check=True, capture_output=True, text=True, timeout=60).stdout.strip()
+    open(os.path.join(SRC, "COMMIT"), "w").write(sha)
+
+def q(s):
+    return json.dumps(s, ensure_ascii=False)
+
+def dated(values):
+    out = []
+    for v in values:
+        if v.get("ext"):          # regional rate (Azores, Madeira, islands…): left out
+            continue
+        item = f'rate = {q(pct(v["percent"]))}'
+        if v.get("since"):
+            item = f'since = {q(v["since"])}, ' + item
+        out.append("{ " + item + " }")
+    return out
+
+def header(c, lines):
+    lines.append(f"# {NAMES[c]} ({ISO.get(c, c.upper())}) · taxes for factum")
+    lines.append("#")
+    lines.append("# Generated by bin/countries-from-gobl: do not edit it here (every update overwrites it).")
+    lines.append(f"# To change something, copy the key with its section to ~/.config/factum/taxes.d/{ISO.get(c, c.upper()).lower()}.toml:")
+    lines.append("# yours wins and the rest keeps coming from here. See `factum help countries`.")
+    lines.append("#")
+
+def note(c, lines):
+    if c in NO_ISSUING:
+        lines += ["# Warning when issuing if YOUR business is in this country.", f"issuing_note = {q(NO_ISSUING[c])}"]
+
+def tail(c, lines):
+    if c in COUNTRY_MENTIONS:
+        lines += ["", "# This country's own mentions (they win over the general ones in mentions.toml). Worded after the country's VAT law; corrections from native speakers are welcome."]
+        for key, texts in COUNTRY_MENTIONS[c].items():
+            lines.append(f"[mentions.{key}]")
+            for lang, text in texts.items():
+                lines.append(f"{lang} = {q(text)}")
+
+def gen_gobl(c, sha):
+    d = json.load(open(os.path.join(SRC, f"{c}.json")))
+    lines = []
+    header(c, lines)
+    lines.append(f"# Source: gobl (Apache-2.0, https://github.com/invopop/gobl), commit {sha[:7]}.")
+    lines.append("# Rates: the newest first; the first one whose `since` date is before the date of the")
+    lines.append("# operation applies. No `since` = no known date (always applies).")
+    lines += ["", f'code = {q(ISO.get(c, c.upper()))}', f'name = {q(NAMES[c])}', f"eu = {'true' if c in EU else 'false'}",
+              f'currency = {q(d["currency"])}', "verified = true", f'source = "gobl {sha[:7]}"']
+    note(c, lines)
+    vat = next(cat for cat in d["categories"] if cat["code"] == "VAT")
+    lines += ["", "[vat]"]
+    for r in vat.get("rates", []):
+        if "+" in r["rate"] or not r.get("values"):
+            continue
+        vals = dated(r["values"])
+        if vals:
+            lines.append(f'{r["rate"].replace("-", "_")} = [{", ".join(vals)}]')
+    for cat in d["categories"]:
+        if not cat.get("retained"):
+            continue
+        rates = [r for r in cat.get("rates", []) if r.get("values") and "+" not in r["rate"]]
+        if not rates:
+            continue
+        lines += ["", "# Withholding: subtracted from the amount to pay; not part of the VAT breakdown.", f'[withholding.{cat["code"]}]']
+        for r in rates:
+            vals = dated(r["values"])
+            if vals:
+                lines.append(f'{r["rate"].replace("-", "_")} = [{", ".join(vals)}]')
+    tail(c, lines)
+    return "\n".join(lines) + "\n"
+
+def gen_missing(c):
+    cur, rate = MISSING[c]
+    lines = []
+    header(c, lines)
+    lines.append("# NOT VERIFIED: this country is not in gobl yet. Only the standard rate is included.")
+    lines.append("# Check it on your tax office's website or in TEDB")
+    lines.append("# (https://ec.europa.eu/taxation_customs/tedb/) and fix it in taxes.d if needed.")
+    lines += ["", f'code = {q(c.upper())}', f'name = {q(NAMES[c])}', f"eu = {'true' if c in EU else 'false'}",
+              f'currency = {q(cur)}', "verified = false", 'source = "standard rate only, not verified"']
+    note(c, lines)
+    lines += ["", "[vat]", f'general = [{{ rate = {q(rate)} }}]']
+    tail(c, lines)
+    return "\n".join(lines) + "\n"
+
+def main():
+    if "--offline" not in sys.argv:
+        fetch()
+    sha = open(os.path.join(SRC, "COMMIT")).read().strip()
+    os.makedirs(OUT, exist_ok=True)
+    for c in GOBL:
+        open(os.path.join(OUT, f"{ISO.get(c, c.upper()).lower()}.toml"), "w").write(gen_gobl(c, sha))
+    for c in MISSING:
+        open(os.path.join(OUT, f"{c}.toml"), "w").write(gen_missing(c))
+    print(f"{len(GOBL) + len(MISSING)} countries in share/countries (gobl {sha[:7]})")
+
+main()

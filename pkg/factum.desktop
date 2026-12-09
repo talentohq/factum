@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=factum
+GenericName=Invoicing
+Comment=Local invoicing that your AI agent can run
+Exec=factum open
+Icon=factum
+Terminal=false
+Categories=Office;Finance;
+Keywords=invoice;invoicing;billing;quote;expenses;VAT;factura;Rechnung;facture;fattura;fatura;factuur;faktura;
+StartupWMClass=factum

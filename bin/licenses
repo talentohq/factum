@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Writes THIRD-PARTY.md: what factum ships from others, and under which license.
+
+Usage: bin/licenses          (regenerates THIRD-PARTY.md at the root)
+       bin/licenses --check  (fails if THIRD-PARTY.md is out of date or a license is not acceptable)
+
+What goes in:
+- The crates linked into both binaries (`factum` and `factum-app`) for Linux, from
+  `cargo tree -e normal` (build and test dependencies are not distributed). License from
+  `cargo metadata`; texts from each crate's LICENSE/COPYING/NOTICE files, each text once.
+- What is not a crate: Inter, the gobl data, SQLite and Qt (from the system, not in the package).
+
+Warns (and fails) if a crate can only be used under a copyleft license (GPL, AGPL, LGPL with no
+alternative), or declares no license.
+No network: it uses cargo's local registry (the build downloaded it).
+"""
+import hashlib, json, os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "THIRD-PARTY.md")
+TARGET = "x86_64-unknown-linux-gnu"
+OURS = {"factum-core", "factum-pdf", "factum-cli", "factum-app"}
+# Licenses that are met by giving the notice and the text (what this file does).
+OK = {"MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause", "ISC",
+      "Zlib", "Unlicense", "0BSD", "CC0-1.0", "BSL-1.0", "Unicode-3.0", "Unicode-DFS-2016",
+      "MIT-0", "OFL-1.1", "MPL-2.0", "CDLA-Permissive-2.0"}
+# MPL-2.0 is fine: it asks to publish changes to those files, not our code.
+TEXT_FILES = re.compile(r"^(LICEN[CS]E|COPYING|NOTICE|UNLICENSE|COPYRIGHT)([-._].*)?$", re.I)
+
+NOT_CRATES = """\
+## Not Rust crates
+
+| What | Where it goes | License |
+|---|---|---|
+| Inter (fonts), by Rasmus Andersson | inside `factum` (the PDF) and in `/usr/share/factum/fonts/` | SIL Open Font License 1.1, text in `/usr/share/factum/fonts/Inter-OFL.txt` |
+| Libertinus Serif, New Computer Modern, DejaVu Sans Mono, Foxit PDF base fonts (Typst's default fonts, via `typst-assets`) | inside `factum` (the PDF) | OFL 1.1, GUST Font License, Bitstream Vera and Foxit (BSD-3-Clause): see the `typst-assets` NOTICE below |
+| VAT rates by country, from gobl (invopop/gobl, `data/regimes`) | `/usr/share/factum/countries/*.toml` | Apache-2.0 (text below, under the crates that ship it); attribution in `/usr/share/factum/countries/NOTICE` |
+| SQLite | inside both binaries (via `libsqlite3-sys`, bundled) | Public domain |
+| Qt 6 (qt6-base, qt6-declarative) | from the system, linked dynamically by `factum-app`; not shipped in this package | LGPL-3.0 (Qt's own terms: https://www.qt.io/licensing/) |
+"""
+
+
+def run(args):
+    return subprocess.run(args, cwd=ROOT, check=True, capture_output=True, text=True, timeout=300).stdout
+
+
+def linked():
+    out = run(["cargo", "tree", "--locked", "--offline", "-e", "normal", "--target", TARGET,
+               "-p", "factum-cli", "-p", "factum-app", "--prefix", "none", "-f", "{p}"])
+    names = set()
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[1].startswith("v"):
+            names.add((parts[0], parts[1][1:]))
+    return names
+
+
+def alternatives(expr):
+    """A (simple) SPDX expression → list of alternatives, each a list of licenses (AND)."""
+    expr = expr.replace("/", " OR ").replace("(", " ").replace(")", " ")
+    alts = []
+    for alt in re.split(r"\s+OR\s+", expr):
+        alts.append([p.strip() for p in re.split(r"\s+AND\s+", alt) if p.strip()])
+    return alts
+
+
+def acceptable(expr):
+    # With parentheses like "(MIT OR Apache-2.0) AND Unicode-3.0", each AND term needs one good
+    # alternative: a license that is not OK is fine only inside an OR that has a good one.
+    if not expr:
+        return False
+    for conj in re.split(r"\)\s+AND\s+|\s+AND\s+\(", expr):
+        if not any(all(l in OK for l in alt) for alt in alternatives(conj)):
+            return False
+    return True
+
+
+def license_texts(manifest):
+    d = os.path.dirname(manifest)
+    found = []
+    for name in sorted(os.listdir(d)):
+        p = os.path.join(d, name)
+        if os.path.isfile(p) and TEXT_FILES.match(name):
+            found.append((name, open(p, encoding="utf-8", errors="replace").read().strip()))
+    return found
+
+
+def main():
+    meta = json.loads(run(["cargo", "metadata", "--locked", "--offline", "--format-version", "1"]))
+    pkgs = {(p["name"], p["version"]): p for p in meta["packages"]}
+    used = sorted(k for k in linked() if k[0] not in OURS)
+    rows, bad, texts, bare = [], [], {}, []
+    for key in used:
+        p = pkgs.get(key)
+        if p is None:
+            bad.append(f"{key[0]} {key[1]}: not in cargo metadata")
+            continue
+        lic = p.get("license") or ("see its license file" if p.get("license_file") else "")
+        if not acceptable(p.get("license") or ""):
+            if not p.get("license"):
+                bad.append(f"{key[0]} {key[1]}: declares no SPDX license ({p.get('license_file') or 'no file'})")
+            else:
+                bad.append(f"{key[0]} {key[1]}: {lic}")
+        rows.append((key[0], key[1], lic, p.get("repository") or ""))
+        found = license_texts(p["manifest_path"])
+        if not found:
+            bare.append(f"{key[0]} {key[1]} ({lic})")
+        for fname, body in found:
+            h = hashlib.sha256(re.sub(r"\s+", " ", body).encode()).hexdigest()
+            texts.setdefault(h, {"body": body, "crates": [], "file": fname})["crates"].append(f"{key[0]} {key[1]}")
+
+    lines = ["# Third-party software in factum", "",
+             "factum is MIT (see LICENSE). It is built with the work of others, listed here with their",
+             "licenses, as their terms ask. Generated by `bin/licenses` from Cargo.lock: do not edit by hand.",
+             "", NOT_CRATES,
+             f"## Rust crates ({len(rows)}, linked into `factum` and `factum-app`)", "",
+             "Where a crate offers a choice (`MIT OR Apache-2.0`), factum uses it under any of them.", "",
+             "| Crate | Version | License |", "|---|---|---|"]
+    for name, ver, lic, repo in rows:
+        cell = f"[{name}]({repo})" if repo else name
+        lines.append(f"| {cell} | {ver} | {lic} |")
+    lines += ["", "## License texts", "",
+              "Each text once, with the crates that ship it.", "",
+              "These crates publish no license file of their own; the standard text of the license they",
+              "declare applies (MIT and Apache-2.0 are below, shipped by other crates): " + ", ".join(bare) + ".", ""]
+    for t in sorted(texts.values(), key=lambda t: (-len(t["crates"]), t["crates"][0])):
+        crates = ", ".join(t["crates"])
+        lines += [f"### {t['file']}: {crates}", "", "```text", t["body"].replace("```", "'''"), "```", ""]
+    doc = "\n".join(lines).rstrip() + "\n"
+
+    for b in bad:
+        print(f"LICENSE PROBLEM  {b}", file=sys.stderr)
+    if "--check" in sys.argv:
+        current = open(OUT).read() if os.path.exists(OUT) else ""
+        if current != doc:
+            print("THIRD-PARTY.md is out of date: run bin/licenses", file=sys.stderr)
+            sys.exit(1)
+    else:
+        open(OUT, "w").write(doc)
+    print(f"{len(rows)} crates, {len(texts)} license texts, {len(bad)} problems"
+          + ("" if "--check" in sys.argv else f" → {os.path.relpath(OUT, ROOT)}"))
+    sys.exit(1 if bad else 0)
+
+
+main()

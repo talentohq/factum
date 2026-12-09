@@ -1,0 +1,85 @@
+# Teksty dokumentu · Polski
+# Terminy podatkowe wg dyrektywy 2006/112/WE (wersja PL) i ustawy o VAT (art. 106e).
+# Uwaga: od 2026 r. faktury B2B w PL idą przez KSeF; ten PDF to wizualizacja.
+[meta]
+language = "Polski"
+colon = ":"
+
+[doc]
+invoice = "Faktura"
+credit_note = "Faktura korygująca"
+quote = "Oferta"
+draft = "Szkic"
+draft_note = "numer zostanie nadany przy wystawieniu"
+quote_note = "Ten dokument jest ofertą, nie fakturą."
+accept = "Akceptuję (imię i nazwisko, data, podpis)"
+
+[parties]
+seller = "Sprzedawca"
+buyer = "Nabywca"
+buyer_quote = "Dla"
+vat_id = "NIP UE"
+tax_id = "NIP"
+
+[fields]
+number = "Numer"
+issue_date = "Data wystawienia"
+supply_date = "Data sprzedaży"
+period = "Okres świadczenia"
+due_date = "Termin płatności"
+valid_until = "Ważna do"
+buyer_reference = "Wasz znak"
+order = "Zamówienie"
+amount_due = "Do zapłaty"
+
+[lines]
+pos = "Lp."
+description = "Nazwa towaru lub usługi"
+quantity = "Ilość"
+unit_price = "Cena jedn. netto"
+vat = "Stawka VAT"
+amount = "Wartość netto"
+
+[totals]
+net = "Wartość netto"
+vat = "VAT"
+of_base = "od {base}"
+withholding = "Potrącenie"
+total = "Wartość brutto"
+paid = "Zapłacono"
+due = "Do zapłaty"
+credit = "Kwota korekty"
+in_tax_currency = "Kwoty w {cur}"
+exchange_rate = "Kurs 1 {base} = {rate} {quote} ({source}, {date})"
+
+[category]
+Z = "Stawka zerowa"
+E = "Zwolnione"
+AE = "Odwrotne obciążenie"
+K = "Wewnątrzwspólnotowa dostawa towarów"
+G = "Eksport towarów"
+O = "Niepodlegające opodatkowaniu"
+
+[credit]
+corrects = "Korekta faktury {number} z dnia {date}"
+reason = "Przyczyna korekty"
+
+[payment]
+title = "Płatność"
+bank_transfer = "Przelew"
+holder = "Odbiorca"
+iban = "IBAN"
+bic = "BIC"
+bank = "Bank"
+reference = "Tytuł przelewu"
+qr = "Zeskanuj w aplikacji banku, aby zapłacić (SEPA)"
+
+[footer]
+page = "Strona {x} z {y}"
+
+[units]
+HUR = "godz."
+DAY = "dzień"
+MON = "mies."
+C62 = "szt."
+WRD = "słowo"

@@ -1,0 +1,744 @@
+{
+ "today": "2026-11-12",
+ "issuer": {
+  "name": "Mi Estudio SL",
+  "vat_id": "ESB12345678",
+  "address": "Calle del Pez 27, 2º",
+  "postcode": "28004",
+  "city": "Madrid",
+  "country": "ES",
+  "email": "hello@miestudio.example",
+  "iban": "ES9121000418450200051332"
+ },
+ "clients": [
+  {
+   "slug": "nordlicht",
+   "name": "Nordlicht GmbH",
+   "vat_id": "DE298451773",
+   "country": "DE",
+   "address": "Speicherstadt 14",
+   "postcode": "20457",
+   "city": "Hamburg",
+   "email": "rechnung@nordlicht.example",
+   "language": "de",
+   "currency": "EUR",
+   "payment_days": 30
+  },
+  {
+   "slug": "brume",
+   "name": "Atelier Brume SARL",
+   "vat_id": "FR41853296104",
+   "country": "FR",
+   "address": "12 rue des Vinaigriers",
+   "postcode": "75010",
+   "city": "Paris",
+   "email": "compta@atelierbrume.example",
+   "language": "fr",
+   "currency": "EUR",
+   "payment_days": 30
+  },
+  {
+   "slug": "polder",
+   "name": "Polder Studio BV",
+   "vat_id": "NL862104337B01",
+   "country": "NL",
+   "address": "Wijnhaven 61",
+   "postcode": "3011 WJ",
+   "city": "Rotterdam",
+   "email": "finance@polderstudio.example",
+   "language": "en",
+   "currency": "EUR",
+   "payment_days": 30
+  },
+  {
+   "slug": "casaverde",
+   "name": "Casa Verde SL",
+   "vat_id": "ESB46213587",
+   "country": "ES",
+   "address": "Carrer de Sueca 18",
+   "postcode": "46006",
+   "city": "Valencia",
+   "email": "admin@casaverde.example",
+   "language": "es",
+   "currency": "EUR",
+   "payment_days": 30
+  },
+  {
+   "slug": "fjord",
+   "name": "Fjord Labs AB",
+   "vat_id": "SE559012345601",
+   "country": "SE",
+   "address": "Sveavägen 44",
+   "postcode": "111 34",
+   "city": "Stockholm",
+   "email": "ap@fjordlabs.example",
+   "language": "en",
+   "currency": "EUR",
+   "payment_days": 14
+  },
+  {
+   "slug": "halden",
+   "name": "Halden & Co Ltd",
+   "vat_id": "GB284317056",
+   "country": "GB",
+   "address": "3 Rivington St",
+   "postcode": "London EC2A 3DT",
+   "city": "London",
+   "email": "accounts@halden.example",
+   "language": "en",
+   "currency": "GBP",
+   "payment_days": 30
+  },
+  {
+   "slug": "bravo",
+   "name": "Bravo Software Lda",
+   "vat_id": "PT514298760",
+   "country": "PT",
+   "address": "Rua de Santa Catarina 210",
+   "postcode": "4000-447",
+   "city": "Porto",
+   "email": "ap@bravosoftware.example",
+   "language": "pt",
+   "currency": "EUR",
+   "payment_days": 30
+  }
+ ],
+ "invoices": [
+  {
+   "id": 41,
+   "status": "issued",
+   "number": "2026-031",
+   "client": "bravo",
+   "issue_date": "2026-07-31",
+   "due_date": "2026-08-30",
+   "currency": "EUR",
+   "sent_at": "2026-07-31",
+   "lines": [
+    {
+     "name": "Desenvolvimento app móvel · sprints 17 e 18",
+     "quantity": "2",
+     "unit_price": "1200.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ],
+   "payments": [],
+   "reminders": [
+    {
+     "level": 1,
+     "date": "2026-09-15"
+    },
+    {
+     "level": 2,
+     "date": "2026-10-10"
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "status": "issued",
+   "number": "2026-036",
+   "client": "brume",
+   "issue_date": "2026-08-31",
+   "due_date": "2026-09-30",
+   "currency": "EUR",
+   "sent_at": "2026-08-31",
+   "lines": [
+    {
+     "name": "Direction artistique · août",
+     "quantity": "1",
+     "unit_price": "1850.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ],
+   "payments": [
+    {
+     "date": "2026-10-10",
+     "amount": "850.00",
+     "reference": "VIR ATELIER BRUME"
+    }
+   ],
+   "reminders": [
+    {
+     "level": 1,
+     "date": "2026-10-20"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "status": "issued",
+   "number": "2026-039",
+   "client": "casaverde",
+   "issue_date": "2026-10-01",
+   "due_date": "2026-10-31",
+   "currency": "EUR",
+   "sent_at": "2026-10-01",
+   "lines": [
+    {
+     "name": "Mantenimiento web · septiembre",
+     "quantity": "1",
+     "unit_price": "1000.00",
+     "vat_category": "S",
+     "vat_rate": "21"
+    }
+   ],
+   "payments": [
+    {
+     "date": "2026-11-08",
+     "amount": "1210.00",
+     "reference": "TRANSF CASA VERDE"
+    }
+   ],
+   "reminders": []
+  },
+  {
+   "id": 44,
+   "status": "issued",
+   "number": "2026-040",
+   "client": "nordlicht",
+   "issue_date": "2026-10-01",
+   "due_date": "2026-10-31",
+   "currency": "EUR",
+   "sent_at": "2026-10-01",
+   "lines": [
+    {
+     "name": "Frontend-Entwicklung · September",
+     "quantity": "30",
+     "unit_price": "85.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    },
+    {
+     "name": "Wartung (Pauschale) · Oktober",
+     "quantity": "1",
+     "unit_price": "480.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ],
+   "payments": [
+    {
+     "date": "2026-10-28",
+     "amount": "3030.00",
+     "reference": "NORDLICHT GMBH RE 2026-040"
+    }
+   ],
+   "reminders": []
+  },
+  {
+   "id": 45,
+   "status": "issued",
+   "number": "2026-041",
+   "client": "fjord",
+   "issue_date": "2026-10-01",
+   "due_date": "2026-10-15",
+   "currency": "EUR",
+   "sent_at": "2026-10-01",
+   "lines": [
+    {
+     "name": "Backend development · September",
+     "quantity": "18",
+     "unit_price": "110.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ],
+   "payments": [
+    {
+     "date": "2026-10-14",
+     "amount": "1980.00",
+     "reference": "FJORD LABS AB"
+    }
+   ],
+   "reminders": []
+  },
+  {
+   "id": 46,
+   "status": "issued",
+   "number": "2026-042",
+   "client": "halden",
+   "issue_date": "2026-10-05",
+   "due_date": "2026-11-04",
+   "currency": "GBP",
+   "sent_at": "2026-10-05",
+   "lines": [
+    {
+     "name": "Product design sprint · September",
+     "quantity": "1",
+     "unit_price": "980.00",
+     "vat_category": "O",
+     "vat_rate": "0"
+    }
+   ],
+   "payments": [
+    {
+     "date": "2026-10-30",
+     "amount": "980.00",
+     "reference": "HALDEN AND CO"
+    }
+   ],
+   "reminders": [],
+   "exchange_rate": "1.1494",
+   "rate_date": "2026-10-05",
+   "rate_source": "ECB"
+  },
+  {
+   "id": 47,
+   "status": "issued",
+   "number": "2026-043",
+   "client": "polder",
+   "issue_date": "2026-10-15",
+   "due_date": "2026-11-14",
+   "currency": "EUR",
+   "sent_at": "2026-10-15",
+   "lines": [
+    {
+     "name": "Website rebrand · 1–14 October",
+     "quantity": "41.2",
+     "unit_price": "100.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ],
+   "payments": [],
+   "reminders": []
+  },
+  {
+   "id": 48,
+   "status": "issued",
+   "number": "2026-044",
+   "client": "fjord",
+   "issue_date": "2026-10-20",
+   "due_date": "2026-11-03",
+   "currency": "EUR",
+   "sent_at": "2026-10-20",
+   "lines": [
+    {
+     "name": "Backend development · payments API, 1–17 October",
+     "quantity": "22",
+     "unit_price": "110.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ],
+   "payments": [],
+   "reminders": []
+  },
+  {
+   "id": 49,
+   "status": "issued",
+   "number": "2026-045",
+   "client": "casaverde",
+   "issue_date": "2026-10-31",
+   "due_date": "2026-11-30",
+   "currency": "EUR",
+   "sent_at": "2026-10-31",
+   "lines": [
+    {
+     "name": "Mantenimiento web · octubre",
+     "quantity": "1",
+     "unit_price": "1000.00",
+     "vat_category": "S",
+     "vat_rate": "21"
+    }
+   ],
+   "payments": [],
+   "reminders": []
+  },
+  {
+   "id": 50,
+   "status": "issued",
+   "number": "2026-046",
+   "client": "brume",
+   "issue_date": "2026-11-03",
+   "due_date": "2026-12-03",
+   "currency": "EUR",
+   "sent_at": "2026-11-03",
+   "lines": [
+    {
+     "name": "Direction artistique · octobre",
+     "quantity": "1",
+     "unit_price": "1850.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ],
+   "payments": [],
+   "reminders": []
+  },
+  {
+   "id": 51,
+   "status": "issued",
+   "number": "2026-047",
+   "client": "bravo",
+   "issue_date": "2026-11-05",
+   "due_date": "2026-12-05",
+   "currency": "EUR",
+   "sent_at": "2026-11-05",
+   "lines": [
+    {
+     "name": "Desenvolvimento app móvel · sprint 21",
+     "quantity": "1",
+     "unit_price": "1800.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    },
+    {
+     "name": "Desenvolvimento app móvel · sprint 22",
+     "quantity": "1",
+     "unit_price": "1800.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ],
+   "payments": [
+    {
+     "date": "2026-11-10",
+     "amount": "1200.00",
+     "reference": "TRF BRAVO SOFTWARE 4471"
+    }
+   ],
+   "reminders": []
+  },
+  {
+   "id": 52,
+   "status": "draft",
+   "number": null,
+   "client": "nordlicht",
+   "issue_date": null,
+   "due_date": null,
+   "currency": "EUR",
+   "reference": "PO-2026-118",
+   "lines": [
+    {
+     "name": "Frontend-Entwicklung · Oktober",
+     "quantity": "32",
+     "unit_price": "85.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    },
+    {
+     "name": "Wartung (Pauschale) · November",
+     "quantity": "1",
+     "unit_price": "480.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ],
+   "payments": [],
+   "reminders": []
+  }
+ ],
+ "expenses": [
+  {
+   "id": 61,
+   "date": "2026-10-02",
+   "supplier": "Brightloop Software Ltd",
+   "country": "IE",
+   "category": "software",
+   "base": "72.59",
+   "rate": "21",
+   "reverse_charge": true,
+   "withholding": null,
+   "attachment": "brightloop-oct.pdf",
+   "vat_id": "IE9999902X"
+  },
+  {
+   "id": 62,
+   "date": "2026-10-03",
+   "supplier": "Rechenwerk Hosting GmbH",
+   "country": "DE",
+   "category": "hosting",
+   "base": "38.90",
+   "rate": "21",
+   "reverse_charge": true,
+   "withholding": null,
+   "attachment": "rechenwerk-2026-10.pdf",
+   "vat_id": "DE999999901"
+  },
+  {
+   "id": 63,
+   "date": "2026-10-05",
+   "supplier": "Telefonía Meseta SL",
+   "country": "ES",
+   "category": "phone",
+   "base": "40.00",
+   "rate": "21",
+   "reverse_charge": false,
+   "withholding": null,
+   "attachment": null,
+   "vat_id": "ESB99999901"
+  },
+  {
+   "id": 64,
+   "date": "2026-10-15",
+   "supplier": "Electrónica Arganzuela SL",
+   "country": "ES",
+   "category": "hardware",
+   "base": "289.26",
+   "rate": "21",
+   "reverse_charge": false,
+   "withholding": null,
+   "attachment": "receipt-arganzuela.jpg",
+   "vat_id": "ESB99999902"
+  },
+  {
+   "id": 65,
+   "date": "2026-10-22",
+   "supplier": "Ferrovías del Levante SA",
+   "country": "ES",
+   "category": "travel",
+   "base": "63.64",
+   "rate": "10",
+   "reverse_charge": false,
+   "withholding": null,
+   "attachment": "train-mad-vlc.pdf",
+   "vat_id": "ESB99999903"
+  },
+  {
+   "id": 66,
+   "date": "2026-10-31",
+   "supplier": "Laura Ejemplo Ruiz",
+   "country": "ES",
+   "category": "professional",
+   "base": "400.00",
+   "rate": "21",
+   "reverse_charge": false,
+   "withholding": "15",
+   "attachment": "lejemplo-2026-019.pdf",
+   "vat_id": "ES99999904X"
+  },
+  {
+   "id": 67,
+   "date": "2026-11-01",
+   "supplier": "Espacio Trama Coworking SL",
+   "country": "ES",
+   "category": "office",
+   "base": "180.00",
+   "rate": "21",
+   "reverse_charge": false,
+   "withholding": null,
+   "attachment": null,
+   "vat_id": "ESB99999905"
+  },
+  {
+   "id": 68,
+   "date": "2026-11-02",
+   "supplier": "Brightloop Software Ltd",
+   "country": "IE",
+   "category": "software",
+   "base": "72.59",
+   "rate": "21",
+   "reverse_charge": true,
+   "withholding": null,
+   "attachment": "brightloop-nov.pdf",
+   "vat_id": "IE9999902X"
+  },
+  {
+   "id": 69,
+   "date": "2026-11-03",
+   "supplier": "Rechenwerk Hosting GmbH",
+   "country": "DE",
+   "category": "hosting",
+   "base": "38.90",
+   "rate": "21",
+   "reverse_charge": true,
+   "withholding": null,
+   "attachment": "rechenwerk-2026-11.pdf",
+   "vat_id": "DE999999901"
+  }
+ ],
+ "quotes": [
+  {
+   "id": 30,
+   "number": "P-2026-007",
+   "client": "halden",
+   "issue_date": "2026-08-20",
+   "valid_until": "2026-09-19",
+   "currency": "GBP",
+   "state": "rejected",
+   "lines": [
+    {
+     "name": "Brand workshop (2 days)",
+     "quantity": "2",
+     "unit_price": "750.00",
+     "vat_category": "O",
+     "vat_rate": "0"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "number": "P-2026-008",
+   "client": "nordlicht",
+   "issue_date": "2026-06-12",
+   "valid_until": "2026-07-12",
+   "currency": "EUR",
+   "state": "converted",
+   "lines": [
+    {
+     "name": "Portal B2B · Phase 1",
+     "quantity": "50",
+     "unit_price": "85.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "number": "P-2026-009",
+   "client": "polder",
+   "issue_date": "2026-10-09",
+   "valid_until": "2026-11-08",
+   "currency": "EUR",
+   "state": "expired",
+   "lines": [
+    {
+     "name": "Design system audit",
+     "quantity": "1",
+     "unit_price": "2800.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "number": "P-2026-010",
+   "client": "casaverde",
+   "issue_date": "2026-10-27",
+   "valid_until": "2026-11-26",
+   "currency": "EUR",
+   "state": "accepted",
+   "lines": [
+    {
+     "name": "Tienda online fase 2 · desarrollo",
+     "quantity": "40",
+     "unit_price": "95.00",
+     "vat_category": "S",
+     "vat_rate": "21"
+    },
+    {
+     "name": "Integración de pasarela de pago",
+     "quantity": "1",
+     "unit_price": "1000.00",
+     "vat_category": "S",
+     "vat_rate": "21"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "number": "P-2026-011",
+   "client": "fjord",
+   "issue_date": "2026-11-10",
+   "valid_until": "2026-12-10",
+   "currency": "EUR",
+   "state": "sent",
+   "lines": [
+    {
+     "name": "Migration plan and execution",
+     "quantity": "60",
+     "unit_price": "110.00",
+     "vat_category": "AE",
+     "vat_rate": "0"
+    }
+   ]
+  }
+ ],
+ "time": [
+  {
+   "date": "2026-10-20",
+   "hours": "3",
+   "client": "fjord",
+   "project": "Payments API",
+   "note": "Webhooks de reembolsos",
+   "rate": "110.00",
+   "invoice": null,
+   "source": "toggl"
+  },
+  {
+   "date": "2026-10-21",
+   "hours": "2.5",
+   "client": "fjord",
+   "project": "Payments API",
+   "note": "Webhooks de reembolsos",
+   "rate": "110.00",
+   "invoice": null,
+   "source": "toggl"
+  },
+  {
+   "date": "2026-10-23",
+   "hours": "1.5",
+   "client": "fjord",
+   "project": "Payments API",
+   "note": "Revisión de seguridad con Erik",
+   "rate": "110.00",
+   "invoice": null,
+   "source": null
+  },
+  {
+   "date": "2026-10-27",
+   "hours": "3.5",
+   "client": "fjord",
+   "project": "Payments API",
+   "note": "Idempotencia en cobros",
+   "rate": "110.00",
+   "invoice": null,
+   "source": "toggl"
+  },
+  {
+   "date": "2026-10-28",
+   "hours": "2",
+   "client": "fjord",
+   "project": "Payments API",
+   "note": "Idempotencia en cobros",
+   "rate": "110.00",
+   "invoice": null,
+   "source": "toggl"
+  },
+  {
+   "date": "2026-10-30",
+   "hours": "2",
+   "client": "fjord",
+   "project": "Payments API",
+   "note": "Despliegue y documentación",
+   "rate": "110.00",
+   "invoice": null,
+   "source": "toggl"
+  },
+  {
+   "date": "2026-10-31",
+   "hours": "32",
+   "client": "nordlicht",
+   "project": "Portal B2B",
+   "note": "Frontend, octubre",
+   "rate": "85.00",
+   "invoice": 52,
+   "source": "toggl"
+  },
+  {
+   "date": "2026-10-14",
+   "hours": "41.2",
+   "client": "polder",
+   "project": "Website rebrand",
+   "note": "1–14 octubre",
+   "rate": "100.00",
+   "invoice": 47,
+   "source": null
+  },
+  {
+   "date": "2026-10-17",
+   "hours": "22",
+   "client": "fjord",
+   "project": "Payments API",
+   "note": "1–17 octubre",
+   "rate": "110.00",
+   "invoice": 48,
+   "source": "toggl"
+  }
+ ]
+}

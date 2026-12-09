@@ -1,0 +1,17 @@
+#!/bin/sh
+# factum · sample hook: a desktop notification when a payment is recorded.
+#
+# Receives $1 = the payment (P-12) and, on standard input, the same JSON as the answer of
+# `factum payment add … --json` ({"payment", "invoice"}). `factum help hooks` explains them all.
+#
+# To use it: `factum config sample hooks/payment-recorded.d/notify`, rename it without
+# ".sample" and `chmod +x` it. Try it: `factum hook test payment-recorded P-12`.
+set -eu
+
+json=$(cat)
+if command -v jq >/dev/null 2>&1; then
+  text=$(printf '%s' "$json" | jq -r '"\(.payment.amount) \(.payment.currency) for \(.invoice.id)"')
+else
+  text="$1"
+fi
+notify-send "factum · payment received" "$text" || true

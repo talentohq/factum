@@ -1,0 +1,101 @@
+# factum · default settings
+#
+# This file belongs to the package (/usr/share/factum/defaults/config.toml) and every update
+# overwrites it: do not edit it here. To change something, copy only that key, with its
+# section, to ~/.config/factum/config.toml. Whatever you leave out keeps being read from here,
+# so new keys from future versions reach you by themselves.
+#
+# Example ~/.config/factum/config.toml that only changes the language:
+#
+#   [general]
+#   language = "en"
+#
+# `factum config show` prints the result and `factum config path` where each file is.
+# An unknown key is a warning, not an error. `factum check` reviews everything.
+
+[general]
+# Language of the window and of the messages for people.
+# "auto" follows Omarchy (~/.config/omarchy/language) and, failing that, the LANG variable.
+# Values: "auto" or a language code ("es", "en", "de", "fr", "it", "pt", "nl", "pl").
+language = "auto"
+
+[invoice]
+# Currency of new invoices when the client has none of its own (ISO 4217: "EUR", "GBP"…).
+currency = "EUR"
+# Days until the due date when the client has no payment terms of its own.
+payment_days = 30
+# Can an issued invoice be reopened? Only while it is not marked as sent and has no payments:
+# it keeps its number and stays in the history. After that, it is corrected with a credit
+# note (`factum invoice correct`). Set false if your country or adviser want issued invoices
+# left untouched.
+reopen = true
+# Days a quote is valid unless said otherwise.
+quote_days = 30
+
+[reminders]
+# Days overdue from which factum suggests each reminder level:
+# level 1 (friendly), level 2 (firm), level 3 (final notice). It only suggests: you can ask
+# for another one. The texts are in /usr/share/factum/texts/; yours go in
+# ~/.config/factum/texts/ (`factum help reminders`).
+levels = [1, 15, 45]
+
+[pdf]
+# How the invoice PDF looks, without touching the template. Every invoice issued from now on
+# uses it; issued invoices keep the PDF they were issued with. To check a change:
+# `factum invoice pdf <id> --png` and look at the image. For anything these keys do not
+# cover, make the template yours: `factum template eject` (`factum help template`).
+#
+# Where the logo goes: "left" or "right" (the title takes the other side).
+# The logo itself: `factum issuer set --logo file.svg`.
+logo_position = "left"
+# Accent colour, used only for the thin rule at the top and when there is no logo.
+# "auto" = your brand colour (`factum issuer set --brand-color`), "none" = black,
+# or a hex colour like "#1f6b52".
+accent = "auto"
+# Text font, then fallbacks. factum ships Inter; Typst brings Libertinus Serif. Any other
+# static font (.ttf/.otf) works if you put it in ~/.config/factum/fonts/.
+font = ["Inter", "Libertinus Serif"]
+# Font for the title and the amount due. ["Inter"] gives an all-sans look.
+display_font = ["Libertinus Serif"]
+# Base text size, in points.
+size = "9.5pt"
+# Paper: "a4" or "us-letter".
+paper = "a4"
+# SEPA payment QR (EPC "GiroCode"). Only on EUR invoices with an IBAN.
+show_qr = true
+# Footer text: "auto" = your name, address and IDs, or your own sentence
+# (e.g. "Registered in the Madrid Companies Register, volume 1234, sheet 56").
+footer = "auto"
+
+# Numbering series. The number is given when issuing, never before, and is never reused or
+# deleted: so there are no gaps. Tokens in `pattern`: {year} (2026), {yy} (26), {n} (15) and
+# {n:03} (015, zero-padded to 3 digits); everything else is literal text.
+# `reset = "yearly"` starts at 1 every year (then the year must be in the number: France and
+# Italy require it); `reset = "never"` keeps counting.
+# `start`: to carry on where you were. With start = 15, the year's first invoice is the 15th.
+#
+# To change only the start, in your ~/.config/factum/config.toml:
+#
+#   [series.invoice]
+#   start = 15
+#
+# For another series (another brand or activity), add [series.<name>] with its pattern and
+# use it with `factum invoice new --series <name>`. To see and move the counters:
+# `factum series list` and `factum series set`.
+
+[series.invoice]
+pattern = "{year}-{n:03}"
+reset = "yearly"
+start = 1
+
+# Quotes: their own series (they are not invoices).
+[series.quote]
+pattern = "P-{year}-{n:03}"
+reset = "yearly"
+start = 1
+
+# Credit notes (corrective invoices): their own series (Spain requires it; France allows it).
+[series.credit_note]
+pattern = "R{year}-{n:03}"
+reset = "yearly"
+start = 1

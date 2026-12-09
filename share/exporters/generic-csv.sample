@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+# factum · sample exporter: a generic CSV with every movement of the period.
+#
+# Use:   factum export sample generic-csv     (copies it to ~/.config/factum/exporters/)
+#        factum export run generic-csv --period 2026-Q4 --out q4.csv
+#
+# How an exporter works: factum runs it with the period as JSON on standard input
+# ({"period", "summary", "invoices", "expenses", "payments"}, the same data as
+# `factum export period`) and the output path in the FACTUM_OUT variable. Whatever it writes
+# there is the result. Copy it and adapt it (or ask your AI) to the exact format your adviser
+# wants: columns and their names, order, separator, number and date formats.
+#
+# This one: one row per issued invoice and per expense, comma-separated with a decimal point.
+# Change SEP and DECIMAL for a spreadsheet that expects ";" and a decimal comma.
+import csv, json, os, sys
+
+SEP = ","
+DECIMAL = "."
+
+def num(s):
+    return (s or "0").replace(".", DECIMAL)
+
+data = json.load(sys.stdin)
+out = os.environ.get("FACTUM_OUT") or f"factum-{data['period']['label']}.csv"
+with open(out, "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f, delimiter=SEP)
+    w.writerow(["type", "date", "number", "party", "vat_id", "country", "treatment", "currency", "net", "vat", "withheld", "total"])
+    for i in data["invoices"]:
+        t = i["totals"]
+        w.writerow(["issued" if i["kind"] == "invoice" else "credit_note", i["issue_date"], i["id"], i["buyer"]["name"],
+                    i["buyer"].get("vat_id") or "", i["buyer"]["address"]["country"], i["treatment"], i["currency"],
+                    num(t["net"]), num(t["tax"]), num(t["withheld"]), num(t["payable"])])
+    for e in data["expenses"]:
+        w.writerow(["received", e["date"], e.get("number") or e["id"], e["supplier"], e.get("vat_id") or "", e["country"],
+                    "reverse_charge" if e["reverse_charge"] else "domestic", e["currency"],
+                    num(e["base"]), num(e["tax"]), num(e["withheld"]), num(e["payable"])])
+print(out)

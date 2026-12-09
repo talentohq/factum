@@ -1,0 +1,84 @@
+# Textes du document · Français
+# Termes fiscaux selon la directive 2006/112/CE (version FR) et le CGI.
+[meta]
+language = "Français"
+colon = "\u202F:"
+
+[doc]
+invoice = "Facture"
+credit_note = "Avoir"
+quote = "Devis"
+draft = "Brouillon"
+draft_note = "numéro attribué à l'émission"
+quote_note = "Ce document est un devis, pas une facture."
+accept = "Bon pour accord (nom, date, signature)"
+
+[parties]
+seller = "Émetteur"
+buyer = "Client"
+buyer_quote = "Pour"
+vat_id = "N° TVA intracom."
+tax_id = "N° fiscal"
+
+[fields]
+number = "Numéro"
+issue_date = "Date d'émission"
+supply_date = "Date de l'opération"
+period = "Période de prestation"
+due_date = "Échéance"
+valid_until = "Valable jusqu'au"
+buyer_reference = "Votre réf."
+order = "Commande"
+amount_due = "Net à payer"
+
+[lines]
+pos = "N°"
+description = "Désignation"
+quantity = "Qté"
+unit_price = "Prix unit. HT"
+vat = "TVA"
+amount = "Montant HT"
+
+[totals]
+net = "Total HT"
+vat = "TVA"
+of_base = "sur {base}"
+withholding = "Retenue"
+total = "Total TTC"
+paid = "Déjà réglé"
+due = "Net à payer"
+credit = "Montant de l'avoir"
+in_tax_currency = "Montants en {cur}"
+exchange_rate = "Taux de change 1 {base} = {rate} {quote} ({source}, {date})"
+
+[category]
+Z = "Taux zéro"
+E = "Exonérée"
+AE = "Autoliquidation"
+K = "Livraison intracommunautaire exonérée"
+G = "Exportation exonérée"
+O = "Hors champ de la TVA"
+
+[credit]
+corrects = "Rectifie la facture {number} du {date}"
+reason = "Motif"
+
+[payment]
+title = "Paiement"
+bank_transfer = "Virement bancaire"
+holder = "Titulaire"
+iban = "IBAN"
+bic = "BIC"
+bank = "Banque"
+reference = "Référence"
+qr = "Scannez avec votre application bancaire pour payer (SEPA)"
+
+[footer]
+page = "Page {x} sur {y}"
+
+[units]
+HUR = "h"
+DAY = "j"
+MON = "mois"
+C62 = "u."
+WRD = "mots"

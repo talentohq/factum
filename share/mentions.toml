@@ -1,0 +1,69 @@
+# factum · general legal mentions, per language
+#
+# What the invoice says when it carries no VAT, in the document's language. Valid for all of
+# Europe; a country can have its own in countries/<cc>.toml ([mentions.<key>]), and you can
+# change any of them in ~/.config/factum/taxes.d/mentions.toml with the same shape
+# (`factum config sample taxes.d/mentions.toml`).
+#
+# The VAT Directive (art. 226) requires the mention "Reverse charge" when the customer pays
+# the VAT, and a reference to the exemption when there is one. The texts below follow the
+# Directive's wording in each language.
+#
+# `reviewed`: the languages whose wording has been checked against the Directive's own text in
+# that language. A language you add yourself counts as checked by you.
+reviewed = ["en", "es", "de", "fr", "it", "pt", "nl", "pl"]
+
+# Services to a business in another EU country (category AE).
+[reverse-charge]
+en = "Reverse charge"
+es = "Inversión del sujeto pasivo"
+de = "Steuerschuldnerschaft des Leistungsempfängers"
+fr = "Autoliquidation"
+it = "Inversione contabile"
+pt = "Autoliquidação"
+nl = "Btw verlegd"
+pl = "Odwrotne obciążenie"
+
+# Goods supplied to a business in another EU country (category K).
+[intra-community-supply]
+en = "Exempt intra-Community supply of goods"
+es = "Entrega intracomunitaria de bienes exenta"
+de = "Steuerfreie innergemeinschaftliche Lieferung"
+fr = "Exonération de TVA : livraison intracommunautaire"
+it = "Cessione intracomunitaria non imponibile"
+pt = "Transmissão intracomunitária de bens isenta"
+nl = "Intracommunautaire levering, btw 0% (nultarief)"
+pl = "Wewnątrzwspólnotowa dostawa towarów, stawka 0%"
+
+# Goods leaving the EU (category G).
+[export]
+en = "Exempt export of goods"
+es = "Exportación de bienes exenta"
+de = "Steuerfreie Ausfuhrlieferung"
+fr = "Exonération de TVA : exportation"
+it = "Esportazione non imponibile"
+pt = "Exportação isenta"
+nl = "Uitvoer, btw 0% (nultarief)"
+pl = "Eksport towarów, stawka 0%"
+
+# Services to a client outside the EU: VAT does not apply here (category O).
+[outside-scope]
+en = "Not subject to VAT: place of supply outside the EU"
+es = "Operación no sujeta a IVA: lugar de prestación fuera de la UE"
+de = "Nicht steuerbar: Leistungsort außerhalb der EU"
+fr = "Opération hors champ de la TVA : lieu de prestation hors de l'UE"
+it = "Operazione non soggetta a IVA: luogo della prestazione fuori dall'UE"
+pt = "Operação não sujeita a IVA: local da prestação fora da UE"
+nl = "Niet onderworpen aan btw: plaats van dienst buiten de EU"
+pl = "Transakcja niepodlegająca VAT: miejsce świadczenia poza UE"
+
+# Exempt small business (category E). Better the country's own, if there is one.
+[small-business]
+en = "VAT exempt: small business scheme"
+es = "Exento de IVA: régimen especial de las pequeñas empresas"
+de = "Steuerbefreit: Sonderregelung für Kleinunternehmen"
+fr = "TVA non applicable : franchise en base"
+it = "Operazione in franchigia IVA: regime speciale delle piccole imprese"
+pt = "Isento de IVA: regime especial das pequenas empresas"
+nl = "Vrijgesteld van btw: kleineondernemersregeling"
+pl = "Zwolnienie podmiotowe z VAT"

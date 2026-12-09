@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""The catalogue of factum's messages that the window shows translated: share/app/messages.txt.
+
+Errors, warnings and history entries are written in English in the code (the terminal and
+agents read them as they are). The window translates them with `[messages]` in
+share/app/i18n/<lang>.toml: the English text with `{}` where something varies. This script
+collects those texts from crates/core, crates/cli and crates/pdf (calls to Warning::new,
+Error::…, audit::record and the reasons an invoice cannot be issued), without the terminal
+commands in brackets, which the window drops.
+
+Usage: bin/messages           regenerates share/app/messages.txt
+       bin/messages --check   fails if it is out of date (the app's test checks the languages)
+"""
+import glob, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "share", "app", "messages.txt")
+CALLS = re.compile(r'(Warning::new|Error::\w+|audit::record|b\.push)\s*\(')
+LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
+PLACEHOLDER = re.compile(r'\{[^{}]*\}')
+
+
+def calls(src):
+    for m in CALLS.finditer(src):
+        i = j = m.end()
+        depth = 1
+        while j < len(src) and depth:
+            c = src[j]
+            if c == '"':
+                j += 1
+                while src[j] != '"':
+                    j += 2 if src[j] == "\\" else 1
+            elif c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+            j += 1
+        yield src[i:j - 1]
+
+
+def without_commands(text):
+    return re.sub(r" \(factum [^)]*\)", "", text)
+
+
+def normalize(lit):
+    t = lit.replace('\\"', '"').replace("\\\\", "\\")
+    t = PLACEHOLDER.sub("{}", t.replace("{{", "\0").replace("}}", "\1")).replace("\0", "{").replace("\1", "}")
+    return without_commands(t).strip()
+
+
+def collect():
+    found = set()
+    for pattern in ("crates/core/src/*.rs", "crates/cli/src/*.rs", "crates/pdf/src/*.rs"):
+        for f in sorted(glob.glob(os.path.join(ROOT, pattern))):
+            src = open(f).read().split("#[cfg(test)]")[0]
+            for call in calls(src):
+                lits = [l for l in LITERAL.findall(call) if " " in l]
+                if lits:
+                    found.add(normalize(max(lits, key=len)))
+    found.add("{} cannot be issued yet: {}.")
+    return sorted(t for t in found if t and t != "{}")
+
+
+def main():
+    text = "# factum's messages that the window translates (bin/messages; do not edit by hand).\n" + "\n".join(collect()) + "\n"
+    if "--check" in sys.argv:
+        if not os.path.exists(OUT) or open(OUT).read() != text:
+            print("share/app/messages.txt is out of date: run bin/messages", file=sys.stderr)
+            sys.exit(1)
+        print("messages ok")
+        return
+    open(OUT, "w").write(text)
+    print(f"{text.count(chr(10)) - 1} messages → share/app/messages.txt")
+
+
+main()

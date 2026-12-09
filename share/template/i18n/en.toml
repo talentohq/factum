@@ -1,0 +1,86 @@
+# Document strings for factum's invoice template · English
+# Keys are stable; values are free text. To change wording ("Fees" instead of "Description") or
+# add a language, see `factum help template`. A missing key falls back to English.
+# {placeholders} are filled in by the template. Fiscal terms follow Directive 2006/112/EC (EN version).
+[meta]
+language = "English"
+colon = ":"
+
+[doc]
+invoice = "Invoice"
+credit_note = "Credit note"
+quote = "Quote"
+draft = "Draft"
+draft_note = "number assigned on issue"
+quote_note = "This is a quote, not an invoice."
+accept = "Accepted by (name, date, signature)"
+
+[parties]
+seller = "From"
+buyer = "Bill to"
+buyer_quote = "Prepared for"
+vat_id = "VAT ID"
+tax_id = "Tax no."
+
+[fields]
+number = "Number"
+issue_date = "Issue date"
+supply_date = "Date of supply"
+period = "Service period"
+due_date = "Due date"
+valid_until = "Valid until"
+buyer_reference = "Your reference"
+order = "Order"
+amount_due = "Amount due"
+
+[lines]
+pos = "#"
+description = "Description"
+quantity = "Qty"
+unit_price = "Unit price"
+vat = "VAT"
+amount = "Amount"
+
+[totals]
+net = "Net amount"
+vat = "VAT"
+of_base = "on {base}"
+withholding = "Withholding"
+total = "Total"
+paid = "Paid"
+due = "Amount due"
+credit = "Amount credited"
+in_tax_currency = "Amounts in {cur}"
+exchange_rate = "Exchange rate 1 {base} = {rate} {quote} ({source}, {date})"
+
+[category]                  # EN 16931 VAT categories, short label next to the rate
+Z = "Zero rate"
+E = "Exempt"
+AE = "Reverse charge"
+K = "Intra-Community supply"
+G = "Export"
+O = "Outside the scope of VAT"
+
+[credit]
+corrects = "Corrects invoice {number} of {date}"
+reason = "Reason"
+
+[payment]
+title = "Payment"
+bank_transfer = "Bank transfer"
+holder = "Account holder"
+iban = "IBAN"
+bic = "BIC"
+bank = "Bank"
+reference = "Reference"
+qr = "Scan with your banking app to pay (SEPA)"
+
+[footer]
+page = "Page {x} of {y}"
+
+[units]                     # UN/ECE Rec. 20 codes
+HUR = "h"
+DAY = "d"
+MON = "month"
+C62 = "pc"
+WRD = "words"

@@ -1,0 +1,85 @@
+# factum · how numbers, dates and money are written in the PDF, per document language
+#
+# To change something, copy the language's section to ~/.config/factum/formats.toml with only
+# the keys that change (for example, another date shape). A language that is not here uses
+# English. `factum config sample formats.toml` gives you a commented starting point.
+#
+#   group    thousands separator ("." · "," · "\u202f" narrow no-break space · "" none)
+#   decimal  decimal comma or point
+#   date     {d} day · {dd} day with zero · {mm} month with zero · {mon} short month · {yyyy} year
+#   money    where the symbol goes: {} is the figure, ¤ the currency symbol (€, $, £…)
+#   percent  how a rate is written: {} is the figure
+#   months   short month names, for {mon}
+#   short_date  a date without the year, for lists in the window ("8 Nov")
+
+[en]
+group = ","
+decimal = "."
+date = "{d} {mon} {yyyy}"
+money = "¤{}"
+percent = "{}%"
+short_date = "{d} {mon}"
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+[es]
+group = "."
+decimal = ","
+date = "{dd}/{mm}/{yyyy}"
+money = "{} ¤"
+percent = "{} %"
+short_date = "{d} {mon}"
+months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"]
+
+[de]
+group = "."
+decimal = ","
+date = "{dd}.{mm}.{yyyy}"
+money = "{} ¤"
+percent = "{} %"
+short_date = "{d}. {mon}"
+months = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]
+
+[fr]
+group = " "
+decimal = ","
+date = "{dd}/{mm}/{yyyy}"
+money = "{} ¤"
+percent = "{} %"
+short_date = "{d} {mon}"
+months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+
+[it]
+group = "."
+decimal = ","
+date = "{dd}/{mm}/{yyyy}"
+money = "{} ¤"
+percent = "{}%"
+short_date = "{d} {mon}"
+months = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"]
+
+[pt]
+group = " "
+decimal = ","
+date = "{dd}/{mm}/{yyyy}"
+money = "{} ¤"
+percent = "{} %"
+short_date = "{d} {mon}"
+months = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."]
+
+[nl]
+group = "."
+decimal = ","
+date = "{dd}-{mm}-{yyyy}"
+money = "¤ {}"
+percent = "{}%"
+short_date = "{d} {mon}"
+months = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+
+[pl]
+group = " "
+decimal = ","
+date = "{dd}.{mm}.{yyyy}"
+money = "{} ¤"
+percent = "{}%"
+short_date = "{d} {mon}"
+months = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]

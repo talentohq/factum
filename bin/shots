@@ -1,0 +1,222 @@
+#!/usr/bin/env bash
+# Screenshots of the window, always offscreen: opens no windows and touches neither the Omarchy
+# theme nor your data (uses demo databases in target/shots-data).
+#
+#   bin/shots                       every screen in several themes + journeys
+#   THEMES="nord gruvbox" bin/shots other themes
+#   OUT=dir bin/shots               another output folder (default target/shots)
+#   QML=crates/app/qml bin/shots    load the QML from disk (change the UI without rebuilding)
+#
+# Journeys with checks (driven by a keyboard script, like a person would):
+#   invoice   N → client → line → Ctrl ↵ → ↵ → P → ↵: from nothing to issued and paid, no mouse.
+#   payment   «Who owes me»: Tab to «by invoice», ↓↓ to 2026-044, L changes the reminder level,
+#             P and ↵ record its payment.
+#   expense   N, supplier, total and Ctrl ↵ save an expense; factum works out net and VAT.
+#   client    C, name, country and ↵ add a client; factum suggests how to invoice them.
+#   quote     F turns the sent quote into an invoice draft.
+#   hours     Fjord's unbilled hours, F makes the draft from them, H logs more time.
+#   activity  what your agent proposed: ↵ previews it, ↵ again does it; Ctrl Z undoes an expense.
+#   palette   Ctrl K, «trim» and ↵ go to the quarter.
+#   quarter   the Q4 summary and the EC sales list; X builds the package for the accountant.
+#   editor    with the draft open, the CLI changes a line: the total updates by itself.
+#   live list with the cursor on 2026-044, another connection records its payment: it shows as
+#             paid without reloading the whole list, and the cursor stays on the same invoice.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+OUT="${OUT:-target/shots}"
+THEMES_DIR="${THEMES_DIR:-$HOME/.local/share/omarchy/themes}"
+read -r -a THEMES <<< "${THEMES:-tokyo-night catppuccin-latte hackerman white}"
+timeout 900 cargo build -q -p factum-cli -p factum-app
+BIN="$PWD/target/debug"
+DATA="$PWD/target/shots-data"
+rm -rf "$DATA" && mkdir -p "$OUT" "$DATA/scripts"
+export FACTUM_DATA_DIR="$DATA" FACTUM_CONFIG_DIR="$DATA/config" FACTUM_TODAY=2026-11-12
+export QT_QPA_PLATFORM=offscreen LANG=C.UTF-8 LC_ALL=
+# The UI in English, whatever the system language (bin/shots-langs covers the others).
+mkdir -p "$DATA/config" && printf '[general]\nlanguage = "en"\n' > "$DATA/config/config.toml"
+QMLDIR=()
+[ -n "${QML:-}" ] && QMLDIR=(--qml-dir "$QML")
+S="$DATA/scripts"
+quiet() { grep -v -e "^$" -e "qt.qpa" -e "propagateSizeHints" -e "^PROBE" -e "^RESULT" || true; }
+app() { timeout 60 "$BIN/factum-app" "${QMLDIR[@]}" "$@"; }
+# The theme's colors.toml from Omarchy, or the copy in crates/core/tests/themes without Omarchy.
+colors() {
+  if [ -f "$THEMES_DIR/$1/colors.toml" ]; then echo "$THEMES_DIR/$1/colors.toml"
+  elif [ -f "crates/core/tests/themes/$1.toml" ]; then echo "$PWD/crates/core/tests/themes/$1.toml"
+  else echo "$THEMES_DIR/$1/colors.toml"; fi
+}
+
+cat > "$S/screens.json" <<'EOF'
+[{"shot": "01-invoices.png", "wait": 400},
+ {"keys": "Return", "wait": 200}, {"shot": "02-editor.png", "wait": 900},
+ {"keys": "Ctrl+Return"}, {"shot": "03-issue.png", "wait": 500},
+ {"keys": "Escape"}, {"keys": "Escape"}, {"keys": "Down", "wait": 300}, {"keys": "Return"},
+ {"shot": "04-issued.png", "wait": 1000},
+ {"keys": "P"}, {"shot": "05-payment.png", "wait": 500},
+ {"keys": "Escape"}, {"keys": "?"}, {"shot": "06-shortcuts.png", "wait": 400}, {"keys": "Escape"},
+ {"keys": "4"}, {"shot": "09-who-owes-me.png", "wait": 900}, {"keys": "7"}, {"shot": "10-quarter.png", "wait": 900},
+ {"keys": "5"}, {"shot": "11-expenses.png", "wait": 900}, {"keys": "3"}, {"shot": "12-clients.png", "wait": 900},
+ {"keys": "2"}, {"shot": "13-quotes.png", "wait": 1000}, {"keys": "6"}, {"shot": "14-hours.png", "wait": 900},
+ {"keys": "8"}, {"shot": "15-activity.png", "wait": 900}, {"keys": "Ctrl+,"}, {"shot": "16-settings.png", "wait": 1200},
+ {"keys": "Ctrl+K"}, {"shot": "17-palette.png", "wait": 400},
+ {"type": "About"}, {"keys": "Return", "wait": 300}, {"shot": "18-about.png", "wait": 700}]
+EOF
+cat > "$S/first-run.json" <<'EOF'
+[{"shot": "07-first-run.png", "wait": 500},
+ {"type": "Mi Estudio SL"}, {"keys": "Tab"}, {"type": "ESB12345678"}, {"keys": "Tab"}, {"type": "ES"}, {"keys": "Tab", "wait": 800},
+ {"type": "Calle del Pez 27, 2º"}, {"keys": "Tab", "wait": 600}, {"type": "28004"}, {"keys": "Tab", "wait": 600},
+ {"type": "Madrid"}, {"keys": "Tab", "wait": 600}, {"keys": "Tab"}, {"type": "ES9121000418450200051332"}, {"keys": "Tab", "wait": 600},
+ {"type": "15"}, {"keys": "Return", "wait": 900}, {"shot": "08-first-run-filled.png", "wait": 600}]
+EOF
+
+for t in "${THEMES[@]}"; do
+  "$BIN/factum" demo > /dev/null
+  FACTUM_THEME_COLORS="$(colors "$t")" app --demo --shots "$OUT/$t-" --scenario "script:$S/screens.json" 2>&1 | quiet
+  FACTUM_DATA_DIR="$DATA/empty-$t" FACTUM_THEME_COLORS="$(colors "$t")" \
+    app --shots "$OUT/$t-" --scenario "script:$S/first-run.json" 2>&1 | quiet
+done
+
+# ── Journeys with checks
+T0="${THEMES[0]}"
+check() { python3 - "$@" <<'PY'
+import json, sys
+name, log = sys.argv[1], sys.argv[2]
+probes = {}
+for line in open(log):
+    if line.startswith("PROBE "):
+        _, label, body = line.rstrip("\n").split(" ", 2)
+        probes[label] = json.loads(body) if body.strip() else {}
+def get(label, *path):
+    v = probes.get(label, {})
+    for p in path:
+        v = v.get(p) if isinstance(v, dict) else None
+    return v
+checks = {
+  "invoice": {
+    "N opens «who for?» and, once chosen, the editor of the new draft": get("editor", "view") == "editor" and get("editor", "page", "client") == "nordlicht",
+    "Ctrl L, description, quantity, price and ↵ add the line": get("line", "page", "lines") == 1 and get("line", "page", "payable") == "800.00",
+    "Ctrl ↵ shows the dialog with the number it will get": "Nordlicht" in (get("dialog", "confirm") or "") and get("dialog", "page", "next") == "2026-048",
+    "↵ issues it: the 2026-048 detail view": get("issued", "view") == "invoice" and get("issued", "ident") == "2026-048",
+    "P and ↵ record the full payment: paid": get("paid", "page", "status") == "paid" and get("paid", "page", "due") == "0.00",
+    "Esc goes back to the list with the cursor on it": get("list", "view") == "invoices" and get("list", "page", "ident") == "2026-048",
+    "no errors along the way": not any(get(k, "toastError") for k in probes),
+  },
+  "payment": {
+    "«Who owes me» starts at 15,400.00 with the reminder for the oldest one": get("before", "page", "outstanding") == "15400.00" and get("before", "page", "target") == "2026-031",
+    "Tab switches to «by invoice» (most overdue first) and ↓↓ reaches 2026-044": get("chosen", "page", "target") == "2026-044",
+    "L changes the reminder level": get("level", "page", "level") not in (None, get("chosen", "page", "level")),
+    "P and ↵ collect 2026-044: 12,980.00 left": get("after", "page", "outstanding") == "12980.00",
+  },
+  "expense": {
+    "N, supplier, date, total and Ctrl ↵ save the expense": get("expense", "page", "count") == 10 and not get("expense", "toastError"),
+    "factum works out the net and the VAT (notice)": "38.90" in (get("expense", "toast") or ""),
+  },
+  "client": {
+    "C, name, country and ↵ add the client and open its detail view": get("client", "page", "count") == 8 and get("client", "page", "current") == "acme-labs",
+    "factum suggests how to invoice them (domestic)": "Domestic" in (get("client", "toast") or ""),
+  },
+  "quarter": {
+    "Q4 gives 222.70 to pay, as a guide": get("quarter", "page", "result") == "222.70",
+    "the EC sales list matches the EU sales": get("quarter", "page", "matches") is True,
+    "X builds the package for the accountant": bool(get("exported", "page", "exported")),
+  },
+  "quote": {
+    "F turns the sent quote into an invoice draft 1:1": get("converted", "view") == "editor" and get("converted", "page", "payable") == "6600.00",
+  },
+  "hours": {
+    "Fjord's October hours give 14.5 h × 110 = 1,595.00": get("hours", "page", "net") == "1595.00",
+    "F makes the draft from them": get("draft", "view") == "editor" and get("draft", "page", "payable") == "1595.00",
+    "the time logged with H shows up as unbilled": get("logged", "page", "count") == 1,
+  },
+  "activity": {
+    "what your agent proposed waits for your yes": get("before", "page", "proposals") == 1,
+    "↵ shows the current preview («Your agent proposes…»)": "agent" in (get("dialog", "confirm") or ""),
+    "↵ again does it and nothing is pending any more": get("after", "page", "proposals") == 0 and get("after", "toast") == "Done, as your agent proposed",
+    "Ctrl Z on your agent's expense asks and undoes it": (get("undone", "toast") or "").startswith("Undone: Expense E-69") and not get("undone", "toastError"),
+  },
+  "palette": {
+    "Ctrl K, «trim» and ↵ go to the quarter": get("palette", "view") == "quarter",
+  },
+  "editor": {
+    "the draft opens with 3,200.00": get("before", "page", "payable") == "3200.00",
+    "the CLI changes line 1 to 40 h and the editor sees it by itself: 3,880.00": get("after", "page", "payable") == "3880.00",
+  },
+}[name]
+for k, ok in checks.items():
+    print(("  ok    " if ok else "  FAIL  ") + k)
+sys.exit(0 if all(checks.values()) else 1)
+PY
+}
+fails=0
+
+echo "invoice:"
+cat > "$S/invoice.json" <<'EOF'
+[{"keys": "N", "wait": 500}, {"type": "nord"}, {"keys": "Return", "wait": 600}, {"probe": "editor", "wait": 600},
+ {"keys": "Ctrl+L"}, {"type": "API design"}, {"keys": "Tab"}, {"type": "10"}, {"keys": "Tab"}, {"type": "80"}, {"keys": "Return", "wait": 1500},
+ {"probe": "line"}, {"shot": "journey-1-editor.png"},
+ {"keys": "Ctrl+Return", "wait": 600}, {"probe": "dialog"}, {"shot": "journey-2-issue.png"},
+ {"keys": "Return", "wait": 1200}, {"probe": "issued"},
+ {"keys": "P", "wait": 500}, {"keys": "Return", "wait": 1000}, {"probe": "paid"}, {"shot": "journey-3-paid.png"},
+ {"keys": "Escape", "wait": 600}, {"probe": "list"}]
+EOF
+"$BIN/factum" demo > /dev/null
+FACTUM_THEME_COLORS="$(colors "$T0")" app --demo --shots "$OUT/" --scenario "script:$S/invoice.json" > "$DATA/invoice.log" 2>&1 || true
+check invoice "$DATA/invoice.log" || fails=1
+
+journey() {  # name, script (JSON)
+  echo "$1:"
+  printf '%s' "$2" > "$S/$1.json"
+  "$BIN/factum" demo > /dev/null
+  FACTUM_THEME_COLORS="$(colors "$T0")" app --demo --shots "$OUT/" --scenario "script:$S/$1.json" > "$DATA/$1.log" 2>&1 || true
+  check "$1" "$DATA/$1.log" || fails=1
+}
+journey payment '[{"keys": "4", "wait": 300}, {"probe": "before", "wait": 800}, {"keys": "Tab"}, {"keys": "Down"}, {"keys": "Down", "wait": 500}, {"probe": "chosen"},
+  {"keys": "L", "wait": 400}, {"probe": "level"}, {"keys": "P", "wait": 400}, {"keys": "Return", "wait": 1000}, {"probe": "after"}]'
+journey expense '[{"keys": "5", "wait": 300}, {"keys": "N", "wait": 500}, {"type": "Nordhost GmbH"}, {"keys": "Tab"}, {"keys": "Tab"}, {"keys": "Tab"}, {"keys": "Tab"}, {"keys": "Tab"},
+  {"type": "47,07"}, {"keys": "Ctrl+Return", "wait": 900}, {"probe": "expense"}, {"shot": "journey-4-expense.png"}]'
+journey client '[{"keys": "3", "wait": 300}, {"keys": "C", "wait": 500}, {"type": "Acme Labs SL"}, {"keys": "Tab"}, {"type": "ES"}, {"keys": "Return", "wait": 900},
+  {"probe": "client"}, {"shot": "journey-5-client.png"}]'
+journey quote '[{"keys": "2", "wait": 300}, {"keys": "F", "wait": 1200}, {"probe": "converted"}]'
+journey hours '[{"keys": "6", "wait": 300}, {"probe": "hours", "wait": 900}, {"keys": "F", "wait": 1400}, {"probe": "draft"},
+  {"keys": "6", "wait": 400}, {"keys": "H", "wait": 300}, {"keys": "Return", "wait": 400}, {"type": "fjord"}, {"keys": "Return", "wait": 300},
+  {"type": "Payments API"}, {"keys": "Tab"}, {"keys": "Tab"}, {"type": "2,5"}, {"keys": "Return", "wait": 900}, {"probe": "logged"}]'
+journey activity '[{"keys": "8", "wait": 300}, {"probe": "before", "wait": 900}, {"keys": "Return", "wait": 600}, {"probe": "dialog"}, {"shot": "journey-6-proposal.png"},
+  {"keys": "Return", "wait": 1400}, {"keys": "8", "wait": 400}, {"probe": "after", "wait": 900},
+  {"keys": "Down"}, {"keys": "Down", "wait": 300}, {"keys": "Ctrl+Z", "wait": 600}, {"keys": "Return", "wait": 1200}, {"keys": "8", "wait": 300}, {"probe": "undone", "wait": 900}]'
+journey palette '[{"keys": "Ctrl+K", "wait": 400}, {"type": "trim"}, {"keys": "Return", "wait": 900}, {"probe": "palette"}]'
+journey quarter '[{"keys": "7", "wait": 300}, {"probe": "quarter", "wait": 900}, {"keys": "X", "wait": 1200}, {"probe": "exported"}]'
+
+echo "live editor:"
+cat > "$S/editor.json" <<'EOF'
+[{"probe": "before", "wait": 900}, {"probe": "after", "wait": 2500}]
+EOF
+"$BIN/factum" demo > /dev/null
+( sleep 2; "$BIN/factum" --demo invoice edit-line D-52 1 --quantity 40 > /dev/null ) &
+FACTUM_THEME_COLORS="$(colors "$T0")" app --demo --select D-52 --shots "$OUT/" --scenario "script:$S/editor.json" > "$DATA/editor.log" 2>&1 || true
+wait
+check editor "$DATA/editor.log" || fails=1
+
+echo "live list:"
+"$BIN/factum" demo > /dev/null
+result=$(FACTUM_THEME_COLORS="$(colors "$T0")" app --demo --shots "$OUT/live-" --scenario live 2>/dev/null | sed -n 's/^RESULT //p')
+python3 - "$result" <<'PY' || fails=1
+import json, sys
+r = json.loads(sys.argv[1]); b, a = r["before"], r["after"]
+checks = {
+    "the payment was written from another connection": b["payment_written"],
+    "the window saw it and the invoice shows as paid": a["status"] == "paid",
+    "only the row changed (dataChanged, no full reload)": a["updates"] > b["updates"] and a["resets"] == b["resets"],
+    "the cursor stays on the same invoice": a["ident"] == b["ident"] == "2026-044" and a["row"] == b["row"],
+}
+for k, ok in checks.items():
+    print(("  ok    " if ok else "  FAIL  ") + k)
+sys.exit(0 if all(checks.values()) else 1)
+PY
+
+if command -v montage > /dev/null; then
+  for t in "${THEMES[@]}"; do
+    montage "$OUT/$t"-[01][0-9]-*.png -tile 4x -geometry 640x400+6+6 -background '#202020' "$OUT/contact-sheet-$t.png" 2> /dev/null \
+      && echo "→ $OUT/contact-sheet-$t.png"
+  done
+fi
+exit $fails

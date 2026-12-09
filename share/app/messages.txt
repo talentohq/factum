@@ -1,0 +1,249 @@
+# factum's messages that the window translates (bin/messages; do not edit by hand).
+--from-time needs --client.
+A catalogue item needs a name.
+A catalogue item needs a price.
+A client needs a country.
+A client needs a name.
+A line needs a name (or --item).
+A line needs a price (or --item).
+A new invoice needs a client.
+A payment with reference `{}` is already recorded ({} on {}).
+A recurring invoice copies an invoice (not a quote or a credit note).
+A reminder starts with a line `Subject: …`.
+A reminder text should start with a `Subject: …` line.
+An expense needs a supplier.
+An expense needs an amount.
+An invoice needs at least one line.
+Bad issue date.
+Cannot link {}: {}
+Cannot read {}: {}
+Cannot run {}: {}
+Cannot write {}: {}
+Catalogue item added: {}
+Catalogue item updated: {}
+Catalogue item {}: {}
+Client added: {} ({})
+Client updated: {}
+Client {}: {}
+Could not open the window: {}
+Credit notes cannot be duplicated.
+Database schema updated to version {} ({})
+Draft credit note D-{} prepared to correct {}
+Draft {} changed
+Draft {} created as a copy of {}
+Draft {} deleted ({}, {} {})
+Draft {} has no lines.
+Draft {} is in {} and has no exchange rate.
+Drafts are not sent, so there is nothing to remind.
+Expense {} changed
+Expense {} deleted: {} {} {}
+Expense {} recorded: {} {} {}{}
+Give a key such as invoice.payment_days.
+Give a value, or --unset to go back to the default.
+Hours must be more than 0.
+Invoice {} already exists.
+Issue date {} is earlier than the last issued invoice of the series ({}).
+Issued, but the PDF could not be stored: {}
+Issuer details {}: {}
+Line {} added to {}: {} × {} {}
+Line {} of {} changed: {} × {} {}
+Line {} removed from {}: {}
+Lines outside the scope of VAT (O) are mixed with other categories.
+Migration {} ({}) failed: {}
+Migration {} ({}) left {} broken references; nothing was changed.
+No IBAN: invoices will not say where to pay.
+No `{}` withholding on {}.
+No catalogue item matches `{}`.
+No client matches `{}`.
+No expense called `{}`.
+No help on `{}`.
+No invoice called `{}`.
+No receipt attached: your adviser will ask for it.
+No unbilled hours for `{}` in {}.
+Not valid TOML: {}
+Payment days must be between 0 and 365.
+Payment {} of {} {} recorded on {}
+Payment {} of {} {} removed from {}
+Proposal dismissed: {}
+Quote {} converted into draft D-{} ({} {})
+Quote {} {}
+Reminder level {} sent for {}{}
+Reopening issued invoices is turned off (invoice.reopen = false).
+Sample data created (all invented; your real data is untouched).
+Sample data created: {} clients and {} invoices (invented)
+Series `{}` continues at {}
+Series `{}` starts again every year but its numbers do not include the year.
+Series `{}`: reset must be "yearly" or "never".
+Several catalogue items match `{}`.
+Several clients match `{}`.
+Something changed since that preview (a number, a total…), so it was not done.
+The IBAN `{}` does not add up (its check digits are wrong): a typo?
+The PDF could not be made ({}): {}
+The `{}` text in `{}` has not been reviewed by a native speaker yet: “{}”.
+The database is version {} but this factum only knows up to {}. It was left untouched.
+The deductible part is a percentage from 0 to 100.
+The document has no pages.
+The exporter `{}` failed: {}
+The factum window is not installed.
+The frozen copy of invoice {} cannot be read: {}
+The hook {} is not executable, so it did not run.
+The invoice is in {} but has no exchange rate.
+The issuer needs at least a name and a country.
+The next number must be 1 or more.
+The numbering pattern `{}` is not valid.
+The package template changed since you ejected yours (yours: factum-template {}, package: {}).
+The payment date {} is before the issue date.
+The quantity cannot be 0.
+The receipt total {} is not base + VAT ({}).
+The reminder level is 1, 2 or 3 (0: the email to send the invoice).
+The reminder level is 1, 2 or 3.
+The same receipt is already attached to {}.
+The stored PDF of {} is missing.
+The supplier's VAT number `{}` does not start with `{}`.
+The tax data for {} ({}) is not verified.
+The {} JSON is not valid: {}
+The {} hook {} failed ({}){}. What you did stands; nothing was undone.
+There are no hooks for {} in {}.
+There is already a client called `{}`.
+There is already a draft credit note for {}: D-{}. No second one was made.
+There is no entry {}.
+There is no exporter called `{}` in {}.
+There is no factum database at {}.
+There is no hook event `{}`.
+There is no numbering series called `{}`.
+There is no payment {}.
+There is no pending proposal {}.
+There is no reminder text in `{}` yet; this one is in English.
+There is no sample `{}`.
+There is no sample exporter `{}`.
+There is no series `{}`.
+There is no text {}.
+There is no {}.
+This expense is in {} but has no exchange rate.
+This exporter is not executable.
+This hook is not executable, so it does not run.
+Time entry {} deleted
+Time recorded: {} h in {} entries
+Unknown setting `{}` in your config.toml; it is ignored.
+VAT {} on {} at {}% should be {}.
+VAT {} on {} at {}% should be {}; kept {}.
+Year {} closed: checks done and backup made
+You already have your own template: {}. It was left as it is.
+You use the package template: there is nothing to compare.
+Your VAT number (or tax number) is missing; invoices must show it.
+Your VAT number `{}` has no country prefix; an invoice to a business in another EU country needs it.
+Your address is incomplete; invoices must show it.
+Your own details (the issuer) are not set yet.
+Your own details are not set, so nothing can be issued yet.
+Your template does not say which package version it is based on.
+Your template no longer prints what the law requires: {}.
+Your template {} does not compile ({}): {}
+[pdf] {}: {} The default is used instead.
+`--new {}` works with a language file (template/i18n/…, i18n/…, texts/reminder-…) and a two-letter code.
+`edit` changes the invoice details, not its lines.
+`{}` cannot be changed with config set.
+`{}` does not look like an email.
+`{}` in {} is not a section.
+`{}` is a whole section, not one setting.
+`{}` is not a VAT category.
+`{}` is not a colour.
+`{}` is not a country code.
+`{}` is not a currency code.
+`{}` is not a date.
+`{}` is not a hook event, so nothing in it runs.
+`{}` is not a language code.
+`{}` is not a month.
+`{}` is not a payment id.
+`{}` is not a period.
+`{}` is not a recurring invoice.
+`{}` is not a setting of agent.toml.
+`{}` is not a tax treatment.
+`{}` is not a time entry.
+`{}` is not a valid amount.
+`{}` is not a valid exchange rate.
+`{}` is not a valid price.
+`{}` is not a valid quantity.
+`{}` is not a valid rate.
+`{}` is not a value for {}.
+`{}` is not an SVG, PNG or JPG file.
+`{}` is not an amount.
+`{}` is not in your categories; kept anyway.
+`{}` is not month, quarter or year.
+`{}` is not one of your text files.
+database error: {}
+error:
+factum has no tax data for `{}`, your own country.
+factum has no tax data for country `{}`.
+file error: {}
+formats.{}: {}
+formats: {}
+it has no lines
+mentions: {}
+reminders.levels should go up: [1, 15, 45].
+your VAT or tax number is missing
+your address is incomplete
+your details are not set
+{} VAT number `{}` does not start with `{}`.
+{} action(s) proposed by an agent are waiting for a yes.
+{} already exists; it was left as it is.
+{} cannot be issued yet: {}.
+{} cannot be read: {}
+{} does not follow your `{}` pattern ({}): the next number does not take it into account.
+{} draft(s) are not issued: they do not count until they are.
+{} exists and is not factum's link; left untouched.
+{} expense(s) have no receipt: {}.
+{} expense(s) in {} have no receipt attached.
+{} h ({} entries) put on D-{}
+{} had no `{}` VAT rate on {}.
+{} has no VAT number, and {} needs it.
+{} has no VAT rate called `{}`.
+{} has no hourly rate (neither its own nor from an item).
+{} has no line {}.
+{} has no withholding `{}`.
+{} has the same supplier, date and amount.
+{} invoice(s) of {} are still unpaid.
+{} invoices imported ({} new clients)
+{} is a credit note; correct the original invoice instead.
+{} is a credit note; payments go on invoices.
+{} is a draft quote; issue it first (it gets its P- number).
+{} is a draft; issue it before recording payments.
+{} is a draft; it has no stored PDF.
+{} is a quote: reject it or make a new one; quotes are not corrected.
+{} is a quote; convert it into an invoice first.
+{} is already paid.
+{} is already paid: nothing to remind.
+{} is already used: numbers never go back.
+{} is in the EU but has no VAT number: this is a sale to a consumer, with your VAT.
+{} is in {} and has no exchange rate.
+{} is in {} with no exchange rate.
+{} is in {} with no exchange rate: counted as if it were {}.
+{} is invoiced as {} but has no VAT number.
+{} is issued and cannot be changed.
+{} is not a demo database path.
+{} is not a quote.
+{} is not an issued invoice with something to pay.
+{} is not issued.
+{} is not overdue yet (due {}).
+{} is not valid TOML: {}
+{} is on {}; remove it from there first.
+{} is {} and cannot be issued.
+{} needs a VAT number for {}
+{} removed
+{} reopened as a draft (keeps its number)
+{} was already converted into an invoice.
+{} was already issued; nothing changed.
+{} was already sent, so it cannot be reopened.
+{} was cancelled with a credit note.
+{} was issued once and keeps its number; it cannot be deleted.
+{} was rejected.
+{} {} created for {}
+{} {} is more than what was due on {} ({} {}).
+{} {} issued to {}: {} {} (was {})
+{} {}, so it cannot be reopened.
+{}'s address is incomplete
+{}'s address is incomplete: their invoices cannot be issued.
+{}'s address is incomplete; invoices must show it.
+{}: `{}` must be "ask" or "tell"; ignored.
+{}: copy {} every {} from {}
+{}: its receipt file is missing.
+{}: {}

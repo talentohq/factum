@@ -1,0 +1,4 @@
+singleton Theme Theme.qml
+singleton F F.qml
+singleton Num Num.qml
+singleton Dialogs Dialogs.qml

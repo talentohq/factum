@@ -1,0 +1,84 @@
+# Documentteksten · Nederlands
+# Fiscale termen volgens Richtlijn 2006/112/EG (NL-versie, art. 226: "Btw verlegd") en de Wet OB.
+[meta]
+language = "Nederlands"
+colon = ":"
+
+[doc]
+invoice = "Factuur"
+credit_note = "Creditnota"
+quote = "Offerte"
+draft = "Concept"
+draft_note = "factuurnummer volgt zodra de factuur definitief is"
+quote_note = "Dit is een offerte, geen factuur."
+accept = "Voor akkoord (naam, datum, handtekening)"
+
+[parties]
+seller = "Van"
+buyer = "Factuur aan"
+buyer_quote = "Voor"
+vat_id = "Btw-id"
+tax_id = "Fiscaal nr."
+
+[fields]
+number = "Nummer"
+issue_date = "Factuurdatum"
+supply_date = "Leveringsdatum"
+period = "Periode"
+due_date = "Vervaldatum"
+valid_until = "Geldig tot"
+buyer_reference = "Uw referentie"
+order = "Order"
+amount_due = "Te betalen"
+
+[lines]
+pos = "#"
+description = "Omschrijving"
+quantity = "Aantal"
+unit_price = "Prijs per eenheid"
+vat = "Btw"
+amount = "Bedrag"
+
+[totals]
+net = "Subtotaal excl. btw"
+vat = "Btw"
+of_base = "over {base}"
+withholding = "Inhouding"
+total = "Totaal"
+paid = "Betaald"
+due = "Te betalen"
+credit = "Gecrediteerd bedrag"
+in_tax_currency = "Bedragen in {cur}"
+exchange_rate = "Wisselkoers 1 {base} = {rate} {quote} ({source}, {date})"
+
+[category]
+Z = "Nultarief"
+E = "Vrijgesteld"
+AE = "Btw verlegd"
+K = "Intracommunautaire levering"
+G = "Uitvoer"
+O = "Niet onderworpen aan btw"
+
+[credit]
+corrects = "Correctie op factuur {number} van {date}"
+reason = "Reden"
+
+[payment]
+title = "Betaling"
+bank_transfer = "Overboeking"
+holder = "Rekeninghouder"
+iban = "IBAN"
+bic = "BIC"
+bank = "Bank"
+reference = "Kenmerk"
+qr = "Scan met uw bankapp om te betalen (SEPA)"
+
+[footer]
+page = "Pagina {x} van {y}"
+
+[units]
+HUR = "uur"
+DAY = "dag(en)"
+MON = "mnd"
+C62 = "st."
+WRD = "woord(en)"

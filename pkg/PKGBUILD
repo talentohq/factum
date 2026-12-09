@@ -1,0 +1,59 @@
+# Maintainer: TalentoHQ <info@talentohq.com>
+#
+# factum: local invoicing for Omarchy that your AI agent can run.
+# Everything is built by cargo (cxx-qt builds the Qt part): no CMake, no qmake project.
+pkgname=factum
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Local invoicing for Omarchy that your AI agent can run'
+arch=('x86_64' 'aarch64')
+url='https://github.com/talentohq/factum'
+license=('MIT')
+# makepkg's LTO puts GCC bytecode in the objects cc builds inside the cxx-qt static library and
+# the final link fails. Rust's own LTO is in Cargo.toml. No debug package.
+options=('!debug' '!lto')
+# The CLI (/usr/bin/factum) only needs glibc; the window needs Qt, which Omarchy already has.
+depends=('glibc' 'gcc-libs' 'qt6-base' 'qt6-declarative')
+makedepends=('cargo')
+install=factum.install
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  # No build paths in the binaries (panic messages would carry $srcdir).
+  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$srcdir=/build --remap-path-prefix=$HOME/.cargo=/cargo"
+  export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$srcdir=/build" CXXFLAGS="${CXXFLAGS:-} -ffile-prefix-map=$srcdir=/build"
+  # cxx-qt-build finds Qt through qmake6; QMAKE pins it if there are several Qt installs.
+  QMAKE=/usr/bin/qmake6 cargo build --frozen --release -p factum-cli -p factum-app
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  # The core, the PDF and the CLI (the window is tested in the repo, off screen).
+  cargo test --frozen --release -p factum-core -p factum-pdf -p factum-cli
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/factum "$pkgdir/usr/bin/factum"
+  install -Dm755 target/release/factum-app "$pkgdir/usr/lib/factum/factum-app"
+  # Defaults, countries, mentions, the PDF template, texts, hooks, exporters, fonts, the skill.
+  install -dm755 "$pkgdir/usr/share/factum"
+  cp -r --no-preserve=ownership share/. "$pkgdir/usr/share/factum/"
+  find "$pkgdir/usr/share/factum" -type f -exec chmod 644 {} +
+  find "$pkgdir/usr/share/factum" -type d -exec chmod 755 {} +
+  install -Dm644 pkg/factum.desktop "$pkgdir/usr/share/applications/factum.desktop"
+  install -Dm644 pkg/factum.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/factum.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 THIRD-PARTY.md "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

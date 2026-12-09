@@ -1,0 +1,30 @@
+[package]
+name = "factum-cli"
+publish = false
+description = "The factum command: what people use in the terminal and what AI agents use. No Qt."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# No Qt linked: `ldd target/*/factum` must not show libQt6*.
+[lib]
+name = "factum_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "factum"
+path = "src/main.rs"
+
+[dependencies]
+factum-core = { workspace = true }
+factum-pdf = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+libc = "0.2"
+clap = { version = "4.6", features = ["derive", "env", "wrap_help"] }
+similar = "2"
+tempfile = "3"
+toml = "1"
+toml_edit = "0.25"

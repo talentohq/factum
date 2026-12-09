@@ -1,0 +1,25 @@
+#!/bin/sh
+# factum · sample hook: copy each issued invoice's PDF to a folder (Nextcloud, Syncthing…).
+#
+# Hooks run AFTER something happened, never before; if one fails, factum warns and carries
+# on (the invoice is issued anyway). `factum help hooks` explains them all.
+#
+# What a hook receives:
+#   $1              the number (2026-045) or id (P-12, E-7) of what happened
+#   standard input  the same JSON as `factum invoice show 2026-045 --json` (its "data")
+#   FACTUM_EVENT    invoice-issued, quote-issued, payment-recorded, expense-added, period-exported
+#   FACTUM_PDF      the stored PDF (invoices and quotes)
+#   FACTUM_FILE     the file written (period-exported)
+#   FACTUM_ACTOR    human or agent
+#
+# To use it: `factum config sample hooks/invoice-issued.d/copy-pdf` (done, if you are reading
+# this in ~/.config/factum), set DEST below, rename it without ".sample" and `chmod +x` it.
+# Try it without issuing: `factum hook test invoice-issued 2026-045`.
+set -eu
+
+DEST="$HOME/Nextcloud/Invoices"
+
+# The year of the issue date (the invoice arrives as JSON on stdin), whatever the numbering.
+year=$(grep -o '"issue_date": *"[0-9]\{4\}' | grep -o '[0-9]\{4\}$' || date +%Y)
+mkdir -p "$DEST/$year"
+cp "$FACTUM_PDF" "$DEST/$year/"
