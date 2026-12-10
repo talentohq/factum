@@ -162,3 +162,6 @@ footer .made a { color: var(--fg-strong); font-weight: 600; }
 .install span { white-space: nowrap; }
 @media (max-width: 500px) { .cta { flex-direction: column; } .install { font-size: 14px; } }
 .tour > * { min-width: 0; }
+/* The install line is long: it scrolls inside its box on narrow screens. */
+.install > span { overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.install { max-width: 100%; }
