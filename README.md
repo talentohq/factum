@@ -17,6 +17,14 @@ The [script](https://talentohq.github.io/factum/install) installs the Arch packa
 
 Then open **factum** from the app launcher and fill in your details. Want to look around first? `factum --demo` opens it with invented data.
 
+### In the Omarchy bar
+
+[factum for the Omarchy bar](https://github.com/talentohq/factum-plugin) shows what you are owed, in red when something is overdue, and opens a card with who owes you what, what is left to do and your quarter.
+
+```sh
+omarchy plugin add https://github.com/talentohq/factum-plugin --enable
+```
+
 ## What you can ask
 
 ### Do the invoicing
