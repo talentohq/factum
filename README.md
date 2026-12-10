@@ -9,9 +9,11 @@ Tell Claude "invoice Fjord for October's hours" and the invoice appears in the w
 ## Install
 
 ```sh
-yay -S factum           # 1. the app
-factum skill install    # 2. teach your agent (Claude Code, Codex…) how to use it
+curl -fsSL https://talentohq.github.io/factum/install | bash   # 1. the app
+factum skill install                                         # 2. teach your agent (Claude Code, Codex…) how to use it
 ```
+
+The [script](https://talentohq.github.io/factum/install) installs the Arch package from the [latest release](https://github.com/talentohq/factum/releases) with `pacman`; run it again to update. x86_64 for now.
 
 Then open **factum** from the app launcher and fill in your details. Want to look around first? `factum --demo` opens it with invented data.
 
