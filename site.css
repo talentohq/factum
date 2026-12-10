@@ -165,3 +165,4 @@ footer .made a { color: var(--fg-strong); font-weight: 600; }
 /* The install line is long: it scrolls inside its box on narrow screens. */
 .install > span { overflow-x: auto; scrollbar-width: none; min-width: 0; }
 .install { max-width: 100%; }
+.then a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
